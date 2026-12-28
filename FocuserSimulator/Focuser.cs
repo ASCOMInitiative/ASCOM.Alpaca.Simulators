@@ -121,7 +121,7 @@ namespace ASCOM.Simulators
         /// <summary>
         /// Gets the stored interface version to use.
         /// </summary>
-        public Setting<short> InterfaceVersionSetting { get; } = new Setting<short>("InterfaceVersion", "The ASCOM Interface Version, allowed values are 1-4", 4);
+        public Setting<short> InterfaceVersionSetting { get; } = new Setting<short>(SimulatorSettings.InterfaceVersionKey, "The ASCOM Interface Version, allowed values are 1-4", 4);
 
         /// <summary>
         /// Gets an interface version for V1 drivers that would throw on a InterfaceVersion Call.
@@ -137,7 +137,7 @@ namespace ASCOM.Simulators
         /// <summary>
         /// Gets the delay for the connect timer
         /// </summary>
-        public Setting<short> ConnectDelay { get; } = new Setting<short>("ConnectDelay", "The delay to be used for Connect() in milliseconds, allowed values are 1-30000", 1500);
+        public Setting<short> ConnectDelay { get; } = new Setting<short>(SimulatorSettings.ConnectDelayKey, "The delay to be used for Connect() in milliseconds, allowed values are 1-30000", SimulatorSettings.DefaultConnectDelayMilliseconds);
 
         /// <summary>
         /// Gets a value indicating whether the focuser can halt.

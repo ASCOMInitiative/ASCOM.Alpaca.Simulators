@@ -80,6 +80,24 @@ public sealed class BaseDriverTests
     }
 
     [Fact]
+    public void Standard_not_connected_message_uses_device_type()
+    {
+        Assert.Equal(
+            "Telescope simulator is not connected.",
+            Driver.NotConnectedMessage(DeviceTypes.Telescope));
+    }
+
+    [Fact]
+    public void Standard_settings_keys_and_connect_delay_are_consistent()
+    {
+        Assert.Equal("UniqueID", SimulatorSettings.UniqueIDKey);
+        Assert.Equal("LoggingLevel", SimulatorSettings.LoggingLevelKey);
+        Assert.Equal("ConnectDelay", SimulatorSettings.ConnectDelayKey);
+        Assert.Equal("InterfaceVersion", SimulatorSettings.InterfaceVersionKey);
+        Assert.Equal((short)1500, SimulatorSettings.DefaultConnectDelayMilliseconds);
+    }
+
+    [Fact]
     public void CheckSupportedInterface_rejects_higher_interface()
     {
         var driver = new TestDriver(0, new MemoryLogger(), new MemoryProfile());

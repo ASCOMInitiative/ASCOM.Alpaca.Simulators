@@ -1,6 +1,7 @@
 using ASCOM.Common.Interfaces;
 using ASCOM.Tools;
 using LetsMake;
+using OmniSim.BaseDriver;
 using OmniSim.Tools;
 using System;
 using System.Runtime.InteropServices;
@@ -339,7 +340,7 @@ namespace ASCOM.Alpaca.Simulators
         {
             get
             {
-                if (Enum.TryParse(Profile.GetValue("LoggingLevel", LogLevel.Information.ToString()), out LogLevel result))
+                if (Enum.TryParse(Profile.GetValue(SimulatorSettings.LoggingLevelKey, LogLevel.Information.ToString()), out LogLevel result))
                 {
                     return result;
                 }
@@ -348,7 +349,7 @@ namespace ASCOM.Alpaca.Simulators
             set
             {
                 Logging.Log.SetMinimumLoggingLevel(value);
-                Profile.WriteValue("LoggingLevel", value.ToString());
+                Profile.WriteValue(SimulatorSettings.LoggingLevelKey, value.ToString());
             }
         }
 

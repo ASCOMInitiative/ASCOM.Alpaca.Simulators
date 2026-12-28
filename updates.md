@@ -130,6 +130,10 @@ The generated per-setting controllers and `OmniSim.SettingsAPIGenerator` project
 
 The legacy device reset routes and checked-in generated per-setting routes are removed. Swagger now exposes the generic settings routes and their JSON setting metadata/update models.
 
+### Stage 7 status
+
+Complete: shared setting key constants and the default 1500 ms connect delay are centralized in `OmniSim.BaseDriver`. Unique ID, logging level, connect delay, and interface version now use the shared names. Standard not-connected messages and the shared device reset/identity behavior are consistent. Derived devices retain their existing interface-specific ranges and defaults.
+
 ### Stage 0: Establish a baseline
 
 Create a minimal testable baseline before moving code:

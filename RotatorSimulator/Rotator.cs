@@ -11,8 +11,6 @@
     /// </summary>
     public class Rotator : OmniSim.BaseDriver.Driver, IRotatorV4, IAlpacaDevice, ISimulation
     {
-        private const string UniqueIDProfileKey = "UniqueID";
-
         private const string RotatorName = "Alpaca Rotator Simulator";
         private const string RotatorDescription = "ASCOM Rotator Driver for RotatorSimulator";
         private const string RotatorDriverInfo = "ASCOM.Simulator.Rotator";

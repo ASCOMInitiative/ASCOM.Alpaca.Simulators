@@ -11,6 +11,15 @@ using System.Timers;
 
 namespace OmniSim.BaseDriver
 {
+    public static class SimulatorSettings
+    {
+        public const string UniqueIDKey = "UniqueID";
+        public const string LoggingLevelKey = "LoggingLevel";
+        public const string ConnectDelayKey = "ConnectDelay";
+        public const string InterfaceVersionKey = "InterfaceVersion";
+        public const short DefaultConnectDelayMilliseconds = 1500;
+    }
+
     public abstract class Driver : ASCOM.Common.DeviceInterfaces.IAscomDevice, ASCOM.Common.DeviceInterfaces.IAscomDeviceV2, ISimulation, IAlpacaDevice, ISettingsProvider
     {
         #region Internal Values
@@ -24,7 +33,7 @@ namespace OmniSim.BaseDriver
 
         public abstract string DeviceName { get; }
 
-        private const string UNIQUE_ID_PROFILE_NAME = "UniqueID";
+        private const string UNIQUE_ID_PROFILE_NAME = SimulatorSettings.UniqueIDKey;
 
         public string UniqueID
         {
@@ -60,6 +69,16 @@ namespace OmniSim.BaseDriver
             {
                 throw new NotConnectedException(message);
             }
+        }
+
+        public void CheckConnected()
+        {
+            CheckConnected($"{DeviceName} is not connected.");
+        }
+
+        public static string NotConnectedMessage(DeviceTypes deviceType)
+        {
+            return $"{deviceType} simulator is not connected.";
         }
 
 
@@ -189,7 +208,7 @@ namespace OmniSim.BaseDriver
             get
             {
                 if (Profile != null &&
-                    Enum.TryParse(Profile.GetValue("LoggingLevel", LogLevel.Information.ToString()), out LogLevel result))
+                    Enum.TryParse(Profile.GetValue(SimulatorSettings.LoggingLevelKey, LogLevel.Information.ToString()), out LogLevel result))
                 {
                     return result;
                 }
@@ -199,7 +218,7 @@ namespace OmniSim.BaseDriver
             set
             {
                 TraceLogger?.SetMinimumLoggingLevel(value);
-                Profile?.WriteValue("LoggingLevel", value.ToString());
+                Profile?.WriteValue(SimulatorSettings.LoggingLevelKey, value.ToString());
             }
         }
 
@@ -217,7 +236,7 @@ namespace OmniSim.BaseDriver
             TraceLogger?.SetMinimumLoggingLevel(SavedLoggingLevel);
 
             ConnectTimer.AutoReset = false;
-            ConnectTimer.Interval = 1500;
+            ConnectTimer.Interval = SimulatorSettings.DefaultConnectDelayMilliseconds;
             ConnectTimer.Elapsed += OnTimedEvent;
 
             EnsureUniqueId();
