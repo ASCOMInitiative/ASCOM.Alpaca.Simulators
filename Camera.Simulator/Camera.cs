@@ -188,6 +188,52 @@ namespace ASCOM.Simulators
 
         #region Internal properties
 
+        public Setting<short> InterfaceVersionSetting { get; } = new Setting<short>(STR_InterfaceVersion, "ASCOM camera interface version", 3).WithRange(3, 4);
+        public Setting<double> PixelSizeXSetting { get; } = new Setting<double>(STR_PixelSizeX, "Camera pixel size X", 5.6);
+        public Setting<double> PixelSizeYSetting { get; } = new Setting<double>(STR_PixelSizeY, "Camera pixel size Y", 5.6);
+        public Setting<double> FullWellCapacitySetting { get; } = new Setting<double>(STR_FullWellCapacity, "Camera full well capacity", 30000);
+        public Setting<int> MaxADUSetting { get; } = new Setting<int>(STR_MaxADU, "Camera maximum ADU", 65535);
+        public Setting<double> ElectronsPerADUSetting { get; } = new Setting<double>(STR_ElectronsPerADU, "Electrons per ADU", 0.8);
+        public Setting<int> CameraXSizeSetting { get; } = new Setting<int>(STR_CameraXSize, "Camera X size", 800);
+        public Setting<int> CameraYSizeSetting { get; } = new Setting<int>(STR_CameraYSize, "Camera Y size", 600);
+        public Setting<bool> CanAsymmetricBinSetting { get; } = new Setting<bool>(STR_CanAsymmetricBin, "Can use asymmetric binning", true);
+        public Setting<short> MaxBinXSetting { get; } = new Setting<short>(STR_MaxBinX, "Maximum X bin", 4);
+        public Setting<short> MaxBinYSetting { get; } = new Setting<short>(STR_MaxBinY, "Maximum Y bin", 4);
+        public Setting<bool> HasShutterSetting { get; } = new Setting<bool>(STR_HasShutter, "Camera has a shutter", true);
+        public Setting<string> SensorNameSetting { get; } = new Setting<string>(STR_SensorName, "Sensor name", "");
+        public Setting<int> SensorTypeSetting { get; } = new Setting<int>(STR_SensorType, "Sensor type", 0);
+        public Setting<short> BayerOffsetXSetting { get; } = new Setting<short>(STR_BayerOffsetX, "Bayer offset X", 0);
+        public Setting<short> BayerOffsetYSetting { get; } = new Setting<short>(STR_BayerOffsetY, "Bayer offset Y", 0);
+        public Setting<bool> OmitOddBinsSetting { get; } = new Setting<bool>(STR_OmitOddBins, "Omit odd bin sizes", false);
+        public Setting<bool> HasCoolerSetting { get; } = new Setting<bool>(STR_HasCooler, "Camera has a cooler", true);
+        public Setting<bool> CanSetCCDTemperatureSetting { get; } = new Setting<bool>(STR_CanSetCCDTemperature, "Can set CCD temperature", false);
+        public Setting<bool> CanGetCoolerPowerSetting { get; } = new Setting<bool>(STR_CanGetCoolerPower, "Can report cooler power", false);
+        public Setting<bool> CanAbortExposureSetting { get; } = new Setting<bool>(STR_CanAbortExposure, "Can abort exposures", true);
+        public Setting<bool> CanStopExposureSetting { get; } = new Setting<bool>(STR_CanStopExposure, "Can stop exposures", true);
+        public Setting<double> ExposureMaxSetting { get; } = new Setting<double>(STR_MaxExposure, "Maximum exposure seconds", 3600);
+        public Setting<double> ExposureMinSetting { get; } = new Setting<double>(STR_MinExposure, "Minimum exposure seconds", 0.001);
+        public Setting<double> ExposureResolutionSetting { get; } = new Setting<double>(STR_ExposureResolution, "Exposure resolution seconds", 0.001);
+        public Setting<bool> UseCustomImageSetting { get; } = new Setting<bool>(STR_UseCustomImage, "Use a custom image", false);
+        public Setting<string> ImagePathSetting { get; } = new Setting<string>(STR_ImagePath, "Custom image path", "");
+        public Setting<bool> ApplyNoiseSetting { get; } = new Setting<bool>(STR_ApplyNoise, "Apply simulated noise", false);
+        public Setting<bool> CanPulseGuideSetting { get; } = new Setting<bool>(STR_CanPulseGuide, "Can pulse guide", false);
+        public Setting<bool> HasSubExposureSetting { get; } = new Setting<bool>(STR_HasSubExposure, "Has sub-exposure support", false);
+        public Setting<double> SubExposureIntervalSetting { get; } = new Setting<double>(STR_SubExposureInterval, "Sub-exposure interval", 1.5);
+        public Setting<bool> CanFastReadoutSetting { get; } = new Setting<bool>(STR_CanFastReadout, "Can use fast readout", false);
+
+        public Setting<double> CoolerAmbientTemperatureSetting { get; } = new Setting<double>(STR_CoolerAmbientTemperature, "Ambient temperature", COOLER_AMBIENT_TEMPERATURE_DEFAULT);
+        public Setting<double> CoolerDeltaTMaxSetting { get; } = new Setting<double>(STR_CoolerDeltaTMax, "Maximum cooler delta T", COOLER_DELTAT_MAX_DEFAULT);
+        public Setting<string> CoolerModeSetting { get; } = new Setting<string>(STR_CoolerMode, "Cooler behavior mode", COOLER_COOLERMODE_DEFAULT);
+        public Setting<double> CoolerTimeToSetPointSetting { get; } = new Setting<double>(STR_CoolerTimeToSetPoint, "Cooler time to setpoint", COOLER_TIME_TO_SETPOINT_DEFAULT);
+        public Setting<bool> CoolerResetToAmbientSetting { get; } = new Setting<bool>(STR_CoolerResetToAmbient, "Reset cooler to ambient", COOLER_RESET_TO_AMBIENT_DEFAULT);
+        public Setting<double> CoolerFluctuationSetting { get; } = new Setting<double>(STR_CoolerFluctuations, "Cooler temperature fluctuation", COOLER_FLUCTUATIONS_DEFAULT);
+        public Setting<double> CoolerOvershootSetting { get; } = new Setting<double>(STR_CoolerOvershoot, "Cooler overshoot", COOLER_OVERSHOOT_DEFAULT);
+        public Setting<double> CoolerSetPointSetting { get; } = new Setting<double>(STR_SetCCDTemperature, "CCD setpoint", COOLER_CCD_SET_POINT_DEFAULT);
+        public Setting<bool> CoolerPowerUpStateSetting { get; } = new Setting<bool>(STR_CoolerPowerUpState, "Cooler enabled at power up", COOLER_POWER_UP_STATE_DEFAULT);
+        public Setting<double> CoolerUnderDampedCyclesSetting { get; } = new Setting<double>(STR_CoolerUnderDampedCycles, "Under-damped cooler cycles", COOLER_UNDERDAMPED_CYCLES_DEFAULT);
+        public Setting<double> CoolerSetPointMinimumSetting { get; } = new Setting<double>(STR_CoolerSetPointMinimum, "Minimum cooler setpoint", COOLER_SETPOINT_MINIMUM_DEFAULT);
+        public Setting<bool> CoolerGraphRangeSetting { get; } = new Setting<bool>(STR_CoolerGraphRange, "Use cooler graph range", COOLER_GRAPH_RANGE_DEFAULT);
+
         //Interface version
         internal short interfaceVersion;
 
@@ -335,6 +381,7 @@ namespace ASCOM.Simulators
             : base(deviceNumber, logger, profile)
         {
             Log.log = logger;
+            RegisterSettings(this);
 
             InitialiseSimulator();
             ConnectTimer.Interval = 3000;
@@ -2565,6 +2612,9 @@ namespace ASCOM.Simulators
 
         internal void ReadFromProfile()
         {
+            LoadSettingsFromProfile(out _);
+            ApplyTypedSettings();
+
             // Read cooler configuration properties
             heatSinkTemperature = Convert.ToDouble(Profile.GetValue(STR_CoolerAmbientTemperature, COOLER_AMBIENT_TEMPERATURE_DEFAULT.ToString(CultureInfo.InvariantCulture)), CultureInfo.InvariantCulture);
             coolerDeltaTMax = Convert.ToDouble(Profile.GetValue(STR_CoolerDeltaTMax, COOLER_DELTAT_MAX_DEFAULT.ToString(CultureInfo.InvariantCulture)), CultureInfo.InvariantCulture);
@@ -2679,11 +2729,120 @@ namespace ASCOM.Simulators
             }
         }
 
+        private void ApplyTypedSettings()
+        {
+            interfaceVersion = InterfaceVersionSetting.Value;
+            pixelSizeX = PixelSizeXSetting.Value;
+            pixelSizeY = PixelSizeYSetting.Value;
+            fullWellCapacity = FullWellCapacitySetting.Value;
+            maxADU = MaxADUSetting.Value;
+            electronsPerADU = ElectronsPerADUSetting.Value;
+            cameraXSize = CameraXSizeSetting.Value;
+            cameraYSize = CameraYSizeSetting.Value;
+            canAsymmetricBin = CanAsymmetricBinSetting.Value;
+            maxBinX = MaxBinXSetting.Value;
+            maxBinY = MaxBinYSetting.Value;
+            hasShutter = HasShutterSetting.Value;
+            sensorName = SensorNameSetting.Value;
+            sensorType = (SensorType)SensorTypeSetting.Value;
+            bayerOffsetX = BayerOffsetXSetting.Value;
+            bayerOffsetY = BayerOffsetYSetting.Value;
+            omitOddBins = OmitOddBinsSetting.Value;
+            hasCooler = HasCoolerSetting.Value;
+            canSetCcdTemperature = CanSetCCDTemperatureSetting.Value;
+            canGetCoolerPower = CanGetCoolerPowerSetting.Value;
+            canAbortExposure = CanAbortExposureSetting.Value;
+            canStopExposure = CanStopExposureSetting.Value;
+            exposureMax = ExposureMaxSetting.Value;
+            exposureMin = ExposureMinSetting.Value;
+            exposureResolution = ExposureResolutionSetting.Value;
+            applyNoise = ApplyNoiseSetting.Value;
+            canPulseGuide = CanPulseGuideSetting.Value;
+            hasSubExposure = HasSubExposureSetting.Value;
+            subExposureInterval = SubExposureIntervalSetting.Value;
+            canFastReadout = CanFastReadoutSetting.Value;
+
+            if (UseCustomImageSetting.Value)
+            {
+                var configuredPath = ImagePathSetting.Value;
+                imagePath = string.IsNullOrWhiteSpace(configuredPath)
+                    ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"m42-800x600.jpg")
+                    : configuredPath;
+            }
+            else
+            {
+                imagePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"m42-800x600.jpg");
+            }
+
+            heatSinkTemperature = CoolerAmbientTemperatureSetting.Value;
+            coolerDeltaTMax = CoolerDeltaTMaxSetting.Value;
+            coolerMode = CoolerModeSetting.Value;
+            coolerTimeToSetPoint = CoolerTimeToSetPointSetting.Value;
+            coolerResetToAmbient = CoolerResetToAmbientSetting.Value;
+            coolerFluctuation = CoolerFluctuationSetting.Value;
+            coolerOvershoot = CoolerOvershootSetting.Value;
+            setCcdTemperature = CoolerSetPointSetting.Value;
+            coolerPowerUpState = CoolerPowerUpStateSetting.Value;
+            coolerUnderDampedCycles = CoolerUnderDampedCyclesSetting.Value;
+            coolerSetPointMinimum = CoolerSetPointMinimumSetting.Value;
+            coolerGraphRange = CoolerGraphRangeSetting.Value;
+        }
+
+        private void SyncTypedSettings()
+        {
+            InterfaceVersionSetting.Value = interfaceVersion;
+            PixelSizeXSetting.Value = pixelSizeX;
+            PixelSizeYSetting.Value = pixelSizeY;
+            FullWellCapacitySetting.Value = fullWellCapacity;
+            MaxADUSetting.Value = maxADU;
+            ElectronsPerADUSetting.Value = electronsPerADU;
+            CameraXSizeSetting.Value = cameraXSize;
+            CameraYSizeSetting.Value = cameraYSize;
+            CanAsymmetricBinSetting.Value = canAsymmetricBin;
+            MaxBinXSetting.Value = maxBinX;
+            MaxBinYSetting.Value = maxBinY;
+            HasShutterSetting.Value = hasShutter;
+            SensorNameSetting.Value = sensorName;
+            SensorTypeSetting.Value = (int)sensorType;
+            BayerOffsetXSetting.Value = bayerOffsetX;
+            BayerOffsetYSetting.Value = bayerOffsetY;
+            OmitOddBinsSetting.Value = omitOddBins;
+            HasCoolerSetting.Value = hasCooler;
+            CanSetCCDTemperatureSetting.Value = canSetCcdTemperature;
+            CanGetCoolerPowerSetting.Value = canGetCoolerPower;
+            CanAbortExposureSetting.Value = canAbortExposure;
+            CanStopExposureSetting.Value = canStopExposure;
+            ExposureMaxSetting.Value = exposureMax;
+            ExposureMinSetting.Value = exposureMin;
+            ExposureResolutionSetting.Value = exposureResolution;
+            ImagePathSetting.Value = imagePath;
+            ApplyNoiseSetting.Value = applyNoise;
+            CanPulseGuideSetting.Value = canPulseGuide;
+            HasSubExposureSetting.Value = hasSubExposure;
+            SubExposureIntervalSetting.Value = subExposureInterval;
+            CanFastReadoutSetting.Value = canFastReadout;
+
+            CoolerAmbientTemperatureSetting.Value = heatSinkTemperature;
+            CoolerDeltaTMaxSetting.Value = coolerDeltaTMax;
+            CoolerModeSetting.Value = coolerMode;
+            CoolerTimeToSetPointSetting.Value = coolerTimeToSetPoint;
+            CoolerResetToAmbientSetting.Value = coolerResetToAmbient;
+            CoolerFluctuationSetting.Value = coolerFluctuation;
+            CoolerOvershootSetting.Value = coolerOvershoot;
+            CoolerSetPointSetting.Value = setCcdTemperature;
+            CoolerPowerUpStateSetting.Value = coolerPowerUpState;
+            CoolerUnderDampedCyclesSetting.Value = coolerUnderDampedCycles;
+            CoolerSetPointMinimumSetting.Value = coolerSetPointMinimum;
+            CoolerGraphRangeSetting.Value = coolerGraphRange;
+        }
+
         /// <summary>
         /// Save only the cooler variables to the Profile store
         /// </summary>
         internal void SaveCoolerToProfile()
         {
+            ApplyTypedSettings();
+            SaveSettingsToProfile(out _);
             // Save the cooler configuration to the Profile
             Profile.WriteValue(STR_CoolerAmbientTemperature, heatSinkTemperature.ToString(CultureInfo.InvariantCulture));
             Profile.WriteValue(STR_CoolerDeltaTMax, coolerDeltaTMax.ToString(CultureInfo.InvariantCulture));
@@ -2704,6 +2863,8 @@ namespace ASCOM.Simulators
         /// </summary>
         internal void SaveToProfile()
         {
+            ApplyTypedSettings();
+            SaveSettingsToProfile(out _);
             // Save camera configuration to the Profile
             Profile.WriteValue(STR_InterfaceVersion, interfaceVersion.ToString(CultureInfo.InvariantCulture));
             Profile.WriteValue(STR_PixelSizeX, pixelSizeX.ToString(CultureInfo.InvariantCulture));
@@ -2800,6 +2961,12 @@ namespace ASCOM.Simulators
         public override void LoadSettings()
         {
             InitialiseSimulator();
+        }
+
+        public void SaveSettings()
+        {
+            ApplyTypedSettings();
+            SaveSettingsToProfile(out _);
         }
 
         /// <summary>

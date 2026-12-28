@@ -22,6 +22,7 @@ using ASCOM.Common;
 using ASCOM.Common.DeviceInterfaces;
 using ASCOM.Common.Interfaces;
 using ASCOM.Tools;
+using OmniSim.BaseDriver;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -299,6 +300,72 @@ namespace ASCOM.Simulators
         #endregion Internal variables
 
         #region Public variables
+
+        public Setting<AlignmentMode> AlignmentModeSetting { get; } =
+            new Setting<AlignmentMode>("AlignMode", "Telescope alignment mode", AlignmentMode.GermanPolar);
+        public Setting<bool> AlwaysOnTopSetting { get; } =
+            new Setting<bool>("AlwaysOnTop", "Keep telescope setup dialog on top", false);
+        public Setting<double> ApertureAreaSetting { get; } =
+            new Setting<double>("ApertureArea", "Telescope aperture area", SharedResources.INSTRUMENT_APERTURE_AREA);
+        public Setting<double> ApertureSetting { get; } =
+            new Setting<double>("Aperture", "Telescope aperture", SharedResources.INSTRUMENT_APERTURE);
+        public Setting<double> FocalLengthSetting { get; } =
+            new Setting<double>("FocalLength", "Telescope focal length", SharedResources.INSTRUMENT_FOCAL_LENGTH);
+        public Setting<bool> AutoTrackSetting { get; } =
+            new Setting<bool>("AutoTrack", "Start with tracking enabled", false);
+        public Setting<bool> RefractionSetting { get; } =
+            new Setting<bool>("Refraction", "Apply atmospheric refraction", true);
+        public Setting<double> ElevationSetting { get; } =
+            new Setting<double>("Elevation", "Observatory elevation", 100);
+        public Setting<double> LatitudeSetting { get; } =
+            new Setting<double>("Latitude", "Observatory latitude", 51.07861);
+        public Setting<double> LongitudeSetting { get; } =
+            new Setting<double>("Longitude", "Observatory longitude", -0.29444);
+        public Setting<int> MaximumSlewRateSetting { get; } =
+            new Setting<int>("MaxSlewRate", "Maximum slew rate", 20).WithRange(1, 100);
+        public Setting<double> ParkAltitudeSetting { get; } =
+            new Setting<double>("ParkAltitude", "Configured park altitude", 90);
+        public Setting<double> ParkAzimuthSetting { get; } =
+            new Setting<double>("ParkAzimuth", "Configured park azimuth", 180);
+        public Setting<string> StartUpModeSetting { get; } =
+            new Setting<string>("StartUpMode", "Startup position mode", STARTUP_OPTION_SIMULATOR_DEFAULT_POSITION);
+
+        public void ApplyTypedSettings()
+        {
+            alignmentMode = AlignmentModeSetting.Value;
+            onTop = AlwaysOnTopSetting.Value;
+            apertureArea = ApertureAreaSetting.Value;
+            apertureDiameter = ApertureSetting.Value;
+            focalLength = FocalLengthSetting.Value;
+            autoTrack = AutoTrackSetting.Value;
+            refraction = RefractionSetting.Value;
+            elevation = ElevationSetting.Value;
+            latitude = LatitudeSetting.Value;
+            longitude = LongitudeSetting.Value;
+            maximumSlewRate = MaximumSlewRateSetting.Value;
+            parkPosition.Y = ParkAltitudeSetting.Value;
+            parkPosition.X = ParkAzimuthSetting.Value;
+            startupMode = StartUpModeSetting.Value;
+            SouthernHemisphere = latitude <= 0.0;
+        }
+
+        public void SyncTypedSettings()
+        {
+            AlignmentModeSetting.Value = alignmentMode;
+            AlwaysOnTopSetting.Value = onTop;
+            ApertureAreaSetting.Value = apertureArea;
+            ApertureSetting.Value = apertureDiameter;
+            FocalLengthSetting.Value = focalLength;
+            AutoTrackSetting.Value = autoTrack;
+            RefractionSetting.Value = refraction;
+            ElevationSetting.Value = elevation;
+            LatitudeSetting.Value = latitude;
+            LongitudeSetting.Value = longitude;
+            MaximumSlewRateSetting.Value = maximumSlewRate;
+            ParkAltitudeSetting.Value = parkPosition.Y;
+            ParkAzimuthSetting.Value = parkPosition.X;
+            StartUpModeSetting.Value = startupMode;
+        }
 
         /// <summary>
         /// Guide rates, deg/sec. X Ra/Azm, Y Alt/Dec

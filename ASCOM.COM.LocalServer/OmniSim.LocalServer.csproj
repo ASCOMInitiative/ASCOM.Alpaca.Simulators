@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\OmniSim.COMAdapter\OmniSim.COMAdapter.csproj" />
     <PackageReference Include="ASCOM.Com.Components" Version="4.1.0" />
     <PackageReference Include="ASCOM.DeviceInterfaces" Version="7.1.2" />
     <PackageReference Include="ASCOM.Tools" Version="4.1.0" />

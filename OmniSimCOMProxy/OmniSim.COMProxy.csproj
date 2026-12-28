@@ -26,6 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\OmniSim.COMAdapter\OmniSim.COMAdapter.csproj" />
     <Reference Include="System.Windows.Forms" />
   </ItemGroup>
 

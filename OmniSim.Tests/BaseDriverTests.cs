@@ -2,6 +2,8 @@ using ASCOM;
 using ASCOM.Common;
 using ASCOM.Common.Interfaces;
 using OmniSim.BaseDriver;
+using OmniSim.COMAdapter;
+using ASCOM.Common.DeviceInterfaces;
 
 namespace OmniSim.Tests;
 
@@ -158,6 +160,31 @@ public sealed class BaseDriverTests
     }
 
     [Fact]
+    public void ComDeviceAdapter_forwards_common_members_and_converts_state()
+    {
+        var device = new AdapterTestDevice();
+        var adapter = new ComDeviceAdapter(() => device);
+
+        Assert.True(adapter.Connecting);
+        Assert.Equal("Test Description", adapter.Description);
+        Assert.Equal("Test Info", adapter.DriverInfo);
+        Assert.Equal("1.0", adapter.DriverVersion);
+        Assert.Equal((short)3, adapter.InterfaceVersion);
+        Assert.Equal("Test Name", adapter.Name);
+        Assert.Equal(new[] { "Action1" }, adapter.SupportedActions.ToArray());
+        Assert.Equal("Action1:parameter", adapter.Action("Action1", "parameter"));
+        Assert.True(adapter.CommandBool("Command", false));
+        Assert.Equal("Result", adapter.CommandString("Command", false));
+
+        adapter.Connected = true;
+        Assert.True(adapter.Connected);
+        Assert.NotNull(adapter.DeviceState);
+
+        adapter.Dispose();
+        Assert.True(device.Disposed);
+    }
+
+    [Fact]
     public void Setting_validation_rejects_out_of_range_values()
     {
         var setting = new Setting<int>("Count", "Test", 10).WithRange(1, 20);
@@ -279,6 +306,40 @@ public sealed class BaseDriverTests
     }
 
     [Fact]
+    public void Camera_typed_settings_save_load_and_reset()
+    {
+        var profile = new MemoryProfile();
+        var camera = new ASCOM.Simulators.Camera(7, new MemoryLogger(), profile);
+
+        camera.PixelSizeXSetting.Value = 7.25;
+        camera.SaveSettings();
+        Assert.Equal("7.25", profile.GetValue("PixelSizeX"));
+
+        camera.ResetSettings();
+        Assert.Equal(5.6d, camera.PixelSizeXSetting.Value);
+        Assert.Equal("5.6", profile.GetValue("PixelSizeX"));
+
+        camera.Dispose();
+    }
+
+    [Fact]
+    public void Telescope_typed_settings_save_load_and_reset()
+    {
+        var profile = new MemoryProfile();
+        var telescope = new ASCOM.Simulators.Telescope(8, new MemoryLogger(), profile);
+
+        telescope.LatitudeSetting.Value = 35.5;
+        telescope.SaveSettings();
+        Assert.Equal("35.5", profile.GetValue("Latitude"));
+
+        telescope.ResetSettings();
+        Assert.Equal(51.07861d, telescope.LatitudeSetting.Value);
+        Assert.Equal("51.07861", profile.GetValue("Latitude"));
+
+        telescope.Dispose();
+    }
+
+    [Fact]
     public async Task Camera_connect_and_disconnect_use_base_timer()
     {
         var profile = new MemoryProfile();
@@ -303,6 +364,52 @@ public sealed class BaseDriverTests
         Assert.False(camera.Connecting);
 
         camera.Dispose();
+    }
+
+    private sealed class AdapterTestDevice : IAscomDeviceV2
+    {
+        public bool Disposed { get; private set; }
+
+        public bool Connecting => true;
+
+        public bool Connected { get; set; }
+
+        public string Description => "Test Description";
+
+        public string DriverInfo => "Test Info";
+
+        public string DriverVersion => "1.0";
+
+        public short InterfaceVersion => 3;
+
+        public string Name => "Test Name";
+
+        public IList<string> SupportedActions => new List<string> { "Action1" };
+
+        public List<StateValue> DeviceState => new List<StateValue>
+        {
+            new StateValue("State", "Value")
+        };
+
+        public void Connect() { }
+
+        public void Disconnect() { }
+
+        public string Action(string actionName, string actionParameters)
+        {
+            return $"{actionName}:{actionParameters}";
+        }
+
+        public void CommandBlind(string command, bool raw) { }
+
+        public bool CommandBool(string command, bool raw) => true;
+
+        public string CommandString(string command, bool raw) => "Result";
+
+        public void Dispose()
+        {
+            Disposed = true;
+        }
     }
 
     private sealed class TestDriver : Driver

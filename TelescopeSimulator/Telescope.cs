@@ -75,6 +75,9 @@ namespace ASCOM.Simulators
                 TelescopeHardware.s_Profile = profile;
 
                 TelescopeHardware.Init();
+                RegisterSettings(TelescopeHardware);
+                LoadSettingsFromProfile(out _);
+                TelescopeHardware.ApplyTypedSettings();
                 m_TrackingRates = new TrackingRates();
                 m_TrackingRatesSimple = new TrackingRatesSimple();
                 ConnectTimer.Interval = 1000;
@@ -98,6 +101,8 @@ namespace ASCOM.Simulators
 
         public override DeviceTypes DeviceType => DeviceTypes.Telescope;
         public override string DeviceName => Name;
+
+        public Setting<double> LatitudeSetting => TelescopeHardware.LatitudeSetting;
 
         //
         // PUBLIC COM INTERFACE ITelescope IMPLEMENTATION
@@ -1577,6 +1582,21 @@ namespace ASCOM.Simulators
         public override void ResetSettings()
         {
             base.ResetSettings();
+        }
+
+        public override void LoadSettings()
+        {
+            if (TelescopeHardware != null)
+            {
+                TelescopeHardware.ApplyTypedSettings();
+            }
+        }
+
+        public void SaveSettings()
+        {
+            TelescopeHardware?.ApplyTypedSettings();
+            TelescopeHardware?.SyncTypedSettings();
+            SaveSettingsToProfile(out _);
         }
 
         #endregion Simulation Members

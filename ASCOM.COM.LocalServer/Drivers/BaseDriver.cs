@@ -3,6 +3,7 @@ using ASCOM.Common.DeviceInterfaces;
 using ASCOM;
 using System.Collections;
 using System.Security.Policy;
+using OmniSim.COMAdapter;
 
 namespace OmniSim.LocalServer.Drivers
 {
@@ -11,86 +12,74 @@ namespace OmniSim.LocalServer.Drivers
         internal Func<IAscomDeviceV2> GetDevice;
 
         internal IAscomDeviceV2 DeviceV2 { get => GetDevice(); }
+        private ComDeviceAdapter Adapter => new ComDeviceAdapter(GetDevice);
 
-        public bool Connecting => DeviceV2.Connecting;
+        public bool Connecting => Adapter.Connecting;
 
         public ASCOM.DeviceInterface.IStateValueCollection DeviceState
         {
             get
             {
-                // The StateValue class used by the ASCOM library is different to the COM visible StateValue class which is installed by the ASCOM Platform only on the Windows OS.
-                // The following code converts the OmniSim / ASCOM Library version of StateValue into the COM visible Windows version for return to COM clients by the OmniSim local server.
-
-                // Iterate over the simulator's list of ASCOM.Common.DeviceInterfaces.StateValue response instances, convert each to an ASCOM.DeviceInterface.StateValue instance and add it to the response ArrayList
-                List<ASCOM.DeviceInterface.IStateValue> stateValues = new List<ASCOM.DeviceInterface.IStateValue>();
-                foreach(StateValue value in DeviceV2.DeviceState)
-                {
-                    ASCOM.DeviceInterface.StateValue stateValue=new ASCOM.DeviceInterface.StateValue(value.Name,value.Value);
-                    stateValues.Add(stateValue);
-                }
-
-                return new ASCOM.DeviceInterface.StateValueCollection(stateValues);
+                return Adapter.DeviceState;
             }
         }
 
         public void Connect()
         {
-            DeviceV2.Connect();
+            Adapter.Connect();
         }
 
         public void Disconnect()
         {
-            DeviceV2.Disconnect();
+            Adapter.Disconnect();
         }
 
-        public ArrayList SupportedActions => new ArrayList(DeviceV2.SupportedActions.ToArray());
+        public ArrayList SupportedActions => Adapter.SupportedActions;
 
-        public bool Connected { get => DeviceV2.Connected; set => DeviceV2.Connected = value; }
+        public bool Connected { get => Adapter.Connected; set => Adapter.Connected = value; }
 
-        public string Description => DeviceV2.Description;
+        public string Description => Adapter.Description;
 
-        public string DriverInfo => DeviceV2.DriverInfo;
+        public string DriverInfo => Adapter.DriverInfo;
 
-        public string DriverVersion => DeviceV2.DriverVersion;
+        public string DriverVersion => Adapter.DriverVersion;
 
-        public short InterfaceVersion => DeviceV2.InterfaceVersion;
+        public short InterfaceVersion => Adapter.InterfaceVersion;
 
-        public string Name => DeviceV2.Name;
+        public string Name => Adapter.Name;
 
         public string Action(string ActionName, string ActionParameters)
         {
-            return DeviceV2.Action(ActionName, ActionParameters);
+            return Adapter.Action(ActionName, ActionParameters);
         }
 
         public void CommandBlind(string Command, bool Raw = false)
         {
-            DeviceV2.CommandBlind(Command, Raw);
+            Adapter.CommandBlind(Command, Raw);
         }
 
         public bool CommandBool(string Command, bool Raw = false)
         {
-            return DeviceV2.CommandBool(Command, Raw);
+            return Adapter.CommandBool(Command, Raw);
         }
 
         public string CommandString(string Command, bool Raw = false)
         {
-            return DeviceV2.CommandString(Command, Raw);
+            return Adapter.CommandString(Command, Raw);
         }
 
         public void Dispose()
         {
-            DeviceV2.Dispose();
+            Adapter.Dispose();
         }
 
         public void SetupDialog()
         {
-            try
-            {
-                NativeMethods.MessageBox(System.IntPtr.Zero, $"The Device Simulator can be configured through the Alpaca Web UI. This will block until dismissed allowing changes while the client is waiting.", "Setup Dialog", 0);
-            }
-            catch
-            {
-            }
+            NativeMethods.MessageBox(
+                System.IntPtr.Zero,
+                "The Device Simulator can be configured through the Alpaca Web UI.",
+                "Setup Dialog",
+                0);
         }
     }
 }

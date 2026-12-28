@@ -115,6 +115,14 @@ Complete: `OmniSim.BaseDriver` now includes a typed `SettingRegistry`, generic s
 
 Complete: `DriverManager.Reset` now resets every loaded `ISimulation` through one device-independent lifecycle. Dome and Rotator no longer use separate reset implementations, and both register their hardware settings with the shared base registry. Filter wheel, focuser, safety monitor, observing conditions, switch, and cover/calibrator now register typed settings where available. The settings generator now writes deterministic output, sanitizes setting keys consistently, resolves the repository root, and supports `--check` for stale generated controllers.
 
+### Telescope and Camera typed settings migration
+
+Camera now registers typed settings for interface/camera dimensions, sensor and Bayer configuration, exposure and sub-exposure capabilities, custom-image options, and cooler behavior. Telescope now registers typed settings for alignment, optics, refraction, geography, slew rate, park position, and startup mode. Both devices use the shared registry for profile load/save/reset and retain legacy profile keys for compatibility.
+
+### Stage 5 status
+
+Complete: a shared `netstandard2.0` `OmniSim.COMAdapter` project now owns common COM forwarding and COM `StateValue` conversion. Both proxy and local-server base drivers delegate forwarding and state conversion to this adapter, leaving setup dialog behavior host-specific. The adapter project is included in the solution and has focused forwarding tests.
+
 ### Stage 0: Establish a baseline
 
 Create a minimal testable baseline before moving code:
