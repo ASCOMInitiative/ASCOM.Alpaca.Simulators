@@ -38,17 +38,14 @@
 using ASCOM.Common;
 using ASCOM.Common.DeviceInterfaces;
 using ASCOM.Common.Interfaces;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.ColorSpaces.Conversion;
-using SixLabors.ImageSharp.PixelFormats;
+using OmniSim.BaseDriver;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Drawing;
 using System.Runtime.CompilerServices;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Timers;
 
 [assembly: InternalsVisibleTo("ASCOM.Alpaca.Simulators")]
@@ -62,19 +59,15 @@ namespace ASCOM.Simulators
     /// _Camera from being created and used as the [default] interface
     /// </summary>
 
-    public class Camera : ICameraV4, IAlpacaDevice, ISimulation
+    public class Camera : OmniSim.BaseDriver.Driver, ICameraV4
     {
         // Driver ID and descriptive string that shows in the Chooser
         private static string s_csDriverDescription = "Camera V3 simulator";
-
-        private bool connecting;
 
         // Value returned through the Name property
         private const string DEVICE_NAME = "Alpaca Camera Simulator";
 
         #region Profile string constants
-
-        private const string UNIQUE_ID_PROFILE_NAME = "UniqueID";
 
         private const string STR_InterfaceVersion = "InterfaceVersion";
         private const string STR_PixelSizeX = "PixelSizeX";
@@ -332,8 +325,6 @@ namespace ASCOM.Simulators
 
         #endregion Enums
 
-        private IProfile Profile;
-
         #region Camera Constructor and Dispose
 
         /// <summary>
@@ -341,50 +332,26 @@ namespace ASCOM.Simulators
         /// Must be public for COM registration!
         /// </summary>
         public Camera(int deviceNumber, ILogger logger, IProfile profile)
+            : base(deviceNumber, logger, profile)
         {
-            Profile = profile;
             Log.log = logger;
 
             InitialiseSimulator();
-
-            DeviceNumber = deviceNumber;
-
-            //This should be replaced by the next bit of code but is semi-unique as a default.
-            UniqueID = "Alpaca Camera Sim" + deviceNumber.ToString();
-            //Create a Unique ID if it does not exist
-            try
-            {
-                if (!profile.ContainsKey(UNIQUE_ID_PROFILE_NAME))
-                {
-                    var uniqueid = Guid.NewGuid().ToString();
-                    profile.WriteValue(UNIQUE_ID_PROFILE_NAME, uniqueid);
-                }
-                UniqueID = profile.GetValue(UNIQUE_ID_PROFILE_NAME);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError($"Camera {deviceNumber} - {ex.Message}");
-            }
-
-            logger.LogInformation($"Camera {deviceNumber} - UUID of {UniqueID}");
+            ConnectTimer.Interval = 3000;
 
             Log.LogMessage("Constructor", "Done");
         }
 
-        public string DeviceName { get => "Alpaca Camera Sim"; }
-        public int DeviceNumber { get; private set; }
-        public string UniqueID { get; private set; }
+        public override DeviceTypes DeviceType => DeviceTypes.Camera;
+        public override string DeviceName => DEVICE_NAME;
 
-        public void Dispose()
+        public override void Dispose()
         {
             Log.LogMessage("Dispose", "Releasing memory and components");
-            /*if (exposureTimer != null) exposureTimer.Dispose();
-            if (coolerTimer != null) coolerTimer.Dispose();
-            imageArray = null;
-            imageArrayVariant = null;
-            imageArrayColour = null;
-            imageArrayVariantColour = null;
-            imageData = null;*/
+            Connected = false;
+            bmp?.Dispose();
+            bmp = null;
+            base.Dispose();
             GC.Collect();
         }
 
@@ -681,27 +648,27 @@ namespace ASCOM.Simulators
         ///  "GetFanSpeed gets the current fan speed, returns "0" to "3"
         ///    as defined above.
         /// </summary>
-        public IList<string> SupportedActions
+        public override IList<string> SupportedActions
         {
             get { return supportedActions; }
         }
 
-        public string CommandString(string Command, bool Raw)
+        public override string CommandString(string Command, bool Raw)
         {
             throw new MethodNotImplementedException("CommandString");
         }
 
-        public void CommandBlind(string Command, bool Raw)
+        public override void CommandBlind(string Command, bool Raw)
         {
             throw new MethodNotImplementedException("CommandBlind");
         }
 
-        public bool CommandBool(string Command, bool Raw)
+        public override bool CommandBool(string Command, bool Raw)
         {
             throw new MethodNotImplementedException("CommandBool");
         }
 
-        public string Action(string ActionName, string ActionParameters)
+        public override string Action(string ActionName, string ActionParameters)
         {
             if (supportedActions.Contains(ActionName))
             {
@@ -1015,16 +982,18 @@ namespace ASCOM.Simulators
         /// You can also read the property to check whether it is connected.
         /// </summary>
         /// <exception cref=" System.Exception">Must throw exception if unsuccessful.</exception>
-        public bool Connected
+        public override bool Connected
         {
             get
             {
                 Log.LogMessage("Connected", "get {0}", connected);
+                IsConnected = connected;
                 return connected;
             }
             set
             {
                 Log.LogMessage("Connected", "set {0}", value);
+                IsConnected = value;
                 if (value & !connected) // We are connecting and are not already connected
                 {
                     ReadImageFile();
@@ -1188,7 +1157,7 @@ namespace ASCOM.Simulators
         /// characters (for compatibility with FITS headers).
         /// </summary>
         /// <exception cref=" System.Exception">Must throw exception if description unavailable</exception>
-        public string Description
+        public override string Description
         {
             get
             {
@@ -2024,7 +1993,7 @@ namespace ASCOM.Simulators
         /// To get the driver version for compatibility reasons, use the <see cref="InterfaceVersion"/> property.
         /// </summary>
         /// <value>The driver info string</value>
-        public string DriverInfo
+        public override string DriverInfo
         {
             get
             {
@@ -2041,7 +2010,7 @@ namespace ASCOM.Simulators
         /// Not to be confused with the InterfaceVersion property, which is the version of this specification
         /// supported by the driver (currently 2).
         /// </summary>
-        public string DriverVersion
+        public override string DriverVersion
         {
             get
             {
@@ -2218,7 +2187,7 @@ namespace ASCOM.Simulators
         /// Reports the version of this interface. Will return 2 for this version.
         /// </summary>
         /// <value>The interface version.</value>
-        public short InterfaceVersion
+        public override short InterfaceVersion
         {
             get { return interfaceVersion; }
         }
@@ -2227,7 +2196,7 @@ namespace ASCOM.Simulators
         /// The short name of the camera, for display purposes.
         /// </summary>
         /// <value>The name.</value>
-        public string Name
+        public override string Name
         {
             get
             {
@@ -2519,80 +2488,53 @@ namespace ASCOM.Simulators
         /// <summary>
         /// Connect to the telescope asynchronously
         /// </summary>
-        public void Connect()
+        public override void Connect()
         {
             // Test whether we are  behaving as ICameraV4 or later
             CheckSupportedInThisInterfaceVersion("Connect", 4);
+            if (Connected)
+                return;
 
-            // Set the completion variable to the "process running" state
-            Connecting = true;
-
-            // Start a task that will flag the Connect operation as complete after a set time interval
-            Task.Run(() =>
-            {
-                // Simulate a long connection phase
-                Thread.Sleep(3000);
-
-                // Set the Connected state to true
-                Connected = true;
-
-                // Set the completion variable to the "process complete" state to show that the Connect operation has completed
-                Connecting = false;
-            });
-
-            // End of the Connect operation initiator
+            connectionTarget = true;
+            ProcessCommand(() => StartConnectionTimer((int)ConnectTimer.Interval),
+                DeviceType, MemberNames.Connect, "Called");
         }
 
         /// <summary>
         /// Disconnect from the telescope asynchronously
         /// </summary>
-        public void Disconnect()
+        public override void Disconnect()
         {
             // Test whether we are  behaving as ICameraV4 or later
             CheckSupportedInThisInterfaceVersion("Disconnect", 4);
-
-            // Set the completion variable to the "process running" state
-            Connecting = true;
-
-            // Start a task that will flag the Disconnect operation as complete after a set time interval
-            Task.Run(() =>
+            if (!Connected)
             {
-                // Simulate a long connection phase
-                Thread.Sleep(3000);
+                StopConnectionTimer();
+                return;
+            }
 
-                // Set the Connected state to true
-                Connected = false;
-
-                // Set the completion variable to the "process complete" state to show that the Disconnect operation has completed
-                Connecting = false;
-            });
-
-            // End of the Disconnect operation initiator
+            connectionTarget = false;
+            ProcessCommand(() => StartConnectionTimer((int)ConnectTimer.Interval),
+                DeviceType, MemberNames.Disconnect, "Called");
         }
 
         /// <summary>
         /// Connect / Disconnect cokmpleti0n variable. Returns true when an operation is underway, otherwise false
         /// </summary>
-        public bool Connecting
+        public override bool Connecting
         {
             get
             {
                 // Test whether we are  behaving as ICameraV4 or later
                 CheckSupportedInThisInterfaceVersion("Connecting", 4);
-
-                return connecting;
-            }
-
-            private set
-            {
-                connecting = value;
+                return IsConnecting;
             }
         }
 
         /// <summary>
         /// Return the device's operational state in one call
         /// </summary>
-        public List<StateValue> DeviceState
+        public override List<StateValue> DeviceState
         {
             get
             {
@@ -2850,14 +2792,14 @@ namespace ASCOM.Simulators
             SaveCoolerToProfile(); // Save the cooler profile as well
         }
 
-        public void ResetSettings()
+        public override void ResetSettings()
         {
-            Profile.Clear();
+            base.ResetSettings();
         }
 
-        public string GetXMLProfile()
+        public override void LoadSettings()
         {
-            return Profile.GetProfile();
+            InitialiseSimulator();
         }
 
         /// <summary>
@@ -3044,7 +2986,7 @@ namespace ASCOM.Simulators
 
         private delegate void GetData(int x, int y);
 
-        private Image<Rgba32> bmp;
+        private Bitmap bmp;
 
         // Bayer offsets
         private int x0;
@@ -3060,6 +3002,22 @@ namespace ASCOM.Simulators
 
         private int stepX;
         private int stepY;
+        private bool connectionTarget;
+
+        protected override void OnTimedEvent(object source, ElapsedEventArgs e)
+        {
+            if (connectionTarget)
+            {
+                Connected = true;
+            }
+            else
+            {
+                Connected = false;
+            }
+
+            IsConnected = connectionTarget;
+            IsConnecting = false;
+        }
 
         /// <summary>
         /// reads image data from a file and puts it into a buffer in a format suitable for
@@ -3080,7 +3038,8 @@ namespace ASCOM.Simulators
 
             try
             {
-                bmp = Image.Load<Rgba32>(imagePath);
+                bmp?.Dispose();
+                bmp = new Bitmap(imagePath);
 
                 // x0 = bayerOffsetX;
                 // x1 = (bayerOffsetX + 1) & 1;
@@ -3160,17 +3119,15 @@ namespace ASCOM.Simulators
         // get data using the sensor types
         private void MonochromeData(int x, int y)
         {
-            ColorSpaceConverter converter = new ColorSpaceConverter();
-
-            imageData[x, y, 0] = (converter.ToHsl(bmp[x, y]).L * 255);
+            imageData[x, y, 0] = GetHslLightness(bmp.GetPixel(x, y));
         }
 
         private void RGGBData(int x, int y)
         {
-            var px00 = bmp[x + 0, y + 0];
-            var px10 = bmp[x + 1, y + 0];
-            var px01 = bmp[x + 0, y + 1];
-            var px11 = bmp[x + 1, y + 1];
+            var px00 = bmp.GetPixel(x + 0, y + 0);
+            var px10 = bmp.GetPixel(x + 1, y + 0);
+            var px01 = bmp.GetPixel(x + 0, y + 1);
+            var px11 = bmp.GetPixel(x + 1, y + 1);
 
             imageData[x + x0, y + y0, 0] = px00.R;      // red
             imageData[x + x1, y + y0, 0] = px10.G;      // green
@@ -3180,10 +3137,10 @@ namespace ASCOM.Simulators
 
         private void CMYGData(int x, int y)
         {
-            var px00 = bmp[x + 0, y + 0];
-            var px10 = bmp[x + 1, y + 0];
-            var px01 = bmp[x + 0, y + 1];
-            var px11 = bmp[x + 1, y + 1];
+            var px00 = bmp.GetPixel(x + 0, y + 0);
+            var px10 = bmp.GetPixel(x + 1, y + 0);
+            var px01 = bmp.GetPixel(x + 0, y + 1);
+            var px11 = bmp.GetPixel(x + 1, y + 1);
 
             imageData[x + x0, y + y0, 0] = (px00.R + px00.G) / 2;       // yellow
             imageData[x + x1, y + y0, 0] = (px10.G + px10.B) / 2;       // cyan
@@ -3193,15 +3150,15 @@ namespace ASCOM.Simulators
 
         private void CMYG2Data(int x, int y)
         {
-            var px00 = bmp[x + 0, y + 0];
-            var px10 = bmp[x + 1, y + 0];
-            var px01 = bmp[x + 0, y + 1];
-            var px11 = bmp[x + 1, y + 1];
+            var px00 = bmp.GetPixel(x + 0, y + 0);
+            var px10 = bmp.GetPixel(x + 1, y + 0);
+            var px01 = bmp.GetPixel(x + 0, y + 1);
+            var px11 = bmp.GetPixel(x + 1, y + 1);
 
-            var px02 = bmp[x + 0, y + 0];
-            var px12 = bmp[x + 1, y + 0];
-            var px03 = bmp[x + 0, y + 1];
-            var px13 = bmp[x + 1, y + 1];
+            var px02 = bmp.GetPixel(x + 0, y + 0);
+            var px12 = bmp.GetPixel(x + 1, y + 0);
+            var px03 = bmp.GetPixel(x + 0, y + 1);
+            var px13 = bmp.GetPixel(x + 1, y + 1);
 
             imageData[x + x0, y + y0, 0] = (px00.G);                   // green
             imageData[x + x1, y + y0, 0] = (px10.B + px10.R) / 2;      // magenta
@@ -3216,54 +3173,60 @@ namespace ASCOM.Simulators
 
         private void LRGBData(int x, int y)
         {
-            ColorSpaceConverter converter = new ColorSpaceConverter();
+            var px00 = bmp.GetPixel(x + 0, y + 0);
+            var px10 = bmp.GetPixel(x + 1, y + 0);
+            var px20 = bmp.GetPixel(x + 0, y + 0);
+            var px30 = bmp.GetPixel(x + 1, y + 0);
 
-            var px00 = bmp[x + 0, y + 0];
-            var px10 = bmp[x + 1, y + 0];
-            var px20 = bmp[x + 0, y + 0];
-            var px30 = bmp[x + 1, y + 0];
+            var px01 = bmp.GetPixel(x + 0, y + 1);
+            var px11 = bmp.GetPixel(x + 1, y + 1);
+            var px21 = bmp.GetPixel(x + 0, y + 1);
+            var px31 = bmp.GetPixel(x + 1, y + 1);
 
-            var px01 = bmp[x + 0, y + 1];
-            var px11 = bmp[x + 1, y + 1];
-            var px21 = bmp[x + 0, y + 1];
-            var px31 = bmp[x + 1, y + 1];
+            var px02 = bmp.GetPixel(x + 0, y + 1);
+            var px12 = bmp.GetPixel(x + 1, y + 1);
+            var px22 = bmp.GetPixel(x + 0, y + 1);
+            var px32 = bmp.GetPixel(x + 1, y + 1);
 
-            var px02 = bmp[x + 0, y + 1];
-            var px12 = bmp[x + 1, y + 1];
-            var px22 = bmp[x + 0, y + 1];
-            var px32 = bmp[x + 1, y + 1];
+            var px03 = bmp.GetPixel(x + 0, y + 1);
+            var px13 = bmp.GetPixel(x + 1, y + 1);
+            var px23 = bmp.GetPixel(x + 0, y + 1);
+            var px33 = bmp.GetPixel(x + 1, y + 1);
 
-            var px03 = bmp[x + 0, y + 1];
-            var px13 = bmp[x + 1, y + 1];
-            var px23 = bmp[x + 0, y + 1];
-            var px33 = bmp[x + 1, y + 1];
-
-            imageData[x + x0, y + y0, 0] = converter.ToHsl(px00).L * 255;
+            imageData[x + x0, y + y0, 0] = GetHslLightness(px00);
             imageData[x + x1, y + y0, 0] = (px10.R);
             imageData[x + x0, y + y1, 0] = (px01.R);
-            imageData[x + x1, y + y1, 0] = converter.ToHsl(px11).L * 255;
+            imageData[x + x1, y + y1, 0] = GetHslLightness(px11);
 
-            imageData[x + x2, y + y0, 0] = converter.ToHsl(px20).L * 255;
+            imageData[x + x2, y + y0, 0] = GetHslLightness(px20);
             imageData[x + x3, y + y0, 0] = (px30.G);
             imageData[x + x2, y + y1, 0] = (px21.G);
-            imageData[x + x3, y + y1, 0] = converter.ToHsl(px31).L * 255;
+            imageData[x + x3, y + y1, 0] = GetHslLightness(px31);
 
-            imageData[x + x0, y + y2, 0] = converter.ToHsl(px02).L * 255;
+            imageData[x + x0, y + y2, 0] = GetHslLightness(px02);
             imageData[x + x1, y + y2, 0] = (px12.G);
             imageData[x + x0, y + y3, 0] = (px03.G);
-            imageData[x + x1, y + y3, 0] = converter.ToHsl(px13).L * 255;
+            imageData[x + x1, y + y3, 0] = GetHslLightness(px13);
 
-            imageData[x + x2, y + y2, 0] = converter.ToHsl(px22).L * 255;
+            imageData[x + x2, y + y2, 0] = GetHslLightness(px22);
             imageData[x + x3, y + y2, 0] = (px32.B);
             imageData[x + x2, y + y3, 0] = (px23.B);
-            imageData[x + x3, y + y3, 0] = converter.ToHsl(px33).L * 255;
+            imageData[x + x3, y + y3, 0] = GetHslLightness(px33);
         }
 
         private void ColorData(int x, int y)
         {
-            imageData[x, y, 0] = (bmp[x, y].R);
-            imageData[x, y, 1] = (bmp[x, y].G);
-            imageData[x, y, 2] = (bmp[x, y].B);
+            var pixel = bmp.GetPixel(x, y);
+            imageData[x, y, 0] = pixel.R;
+            imageData[x, y, 1] = pixel.G;
+            imageData[x, y, 2] = pixel.B;
+        }
+
+        private static float GetHslLightness(Color pixel)
+        {
+            int maximum = Math.Max(pixel.R, Math.Max(pixel.G, pixel.B));
+            int minimum = Math.Min(pixel.R, Math.Min(pixel.G, pixel.B));
+            return (maximum + minimum) / 2f;
         }
 
         /// <summary>
@@ -3375,7 +3338,7 @@ namespace ASCOM.Simulators
 
         #region Checks
 
-        private void CheckConnected(string message)
+        private new void CheckConnected(string message)
         {
             if (!connected)
             {

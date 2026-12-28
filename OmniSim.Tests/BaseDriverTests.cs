@@ -206,6 +206,49 @@ public sealed class BaseDriverTests
         telescope.Dispose();
     }
 
+    [Fact]
+    public void Camera_uses_base_identity_profile_and_reset()
+    {
+        var profile = new MemoryProfile();
+        var camera = new ASCOM.Simulators.Camera(5, new MemoryLogger(), profile);
+        var uniqueId = camera.UniqueID;
+
+        camera.ResetSettings();
+
+        Assert.Equal(DeviceTypes.Camera, camera.DeviceType);
+        Assert.Equal(uniqueId, camera.UniqueID);
+        Assert.Equal(uniqueId, profile.GetValue("UniqueID"));
+
+        camera.Dispose();
+    }
+
+    [Fact]
+    public async Task Camera_connect_and_disconnect_use_base_timer()
+    {
+        var profile = new MemoryProfile();
+        profile.WriteValue("InterfaceVersion", "4");
+        var camera = new ASCOM.Simulators.Camera(6, new MemoryLogger(), profile);
+
+        camera.ConnectTimer.Interval = 20;
+        camera.Connect();
+
+        Assert.True(camera.Connecting);
+        await Task.Delay(100);
+        Assert.False(camera.Connecting);
+        Assert.True(camera.Connected);
+
+        camera.ConnectTimer.Interval = 20;
+        camera.Disconnect();
+
+        Assert.True(camera.Connecting);
+        await Task.Delay(100);
+        Assert.False(camera.Connecting);
+        Assert.False(camera.Connected);
+        Assert.False(camera.Connecting);
+
+        camera.Dispose();
+    }
+
     private sealed class TestDriver : Driver
     {
         public TestDriver(int deviceNumber, ILogger logger, IProfile profile)
