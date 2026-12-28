@@ -295,6 +295,10 @@ Before declaring the consolidation complete:
 
 **Exit criteria:** Shared behavior is covered by automated tests and the repository is free of stale generated settings or undocumented migrations.
 
+### Stage 8 status
+
+Complete: unit coverage now includes shared base lifecycle, settings registry conversion/validation/aliases, profile migration/reset behavior, Camera and Telescope save/load/reset, and COM adapter forwarding/state conversion. A generic settings-controller smoke test verifies route registration and operations. Docker build/runtime images now use .NET 10, and the READMEs document the generic settings API and remaining verification work.
+
 ## Recommended Implementation Order
 
 1. Add shared tests and baseline smoke tests.

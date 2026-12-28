@@ -2,7 +2,7 @@
 ## About
 ASCOM Alpaca Simulators (sometimes called the OmniSim) is a combined set of simulators for all Alpaca device types. The goal is to be as compliant as possible with the Alpaca specification. By default it starts on localhost:32323.
 
-The simulators are direct ports from the ASCOM Platform simulators over to .Net 8+. Once complete they are meant to be fully compatible with the platform versions. The configuration is achieved through a Blazor web UI. As the simulators are modernized they also will get a JSON API for configuration.
+The simulators are direct ports from the ASCOM Platform simulators over to .NET 10. Once complete they are meant to be fully compatible with the platform versions. Device configuration is available through Blazor setup pages and the OmniSim JSON settings API at `simulator/v1/{deviceType}/{deviceNumber}/settings`.
 
 Most devices will have a Setup page for device settings and a Control page. The control page allows the device to run without a client, similar to the ASCOM Simulator handboxes.
 
@@ -44,8 +44,8 @@ Some future updates, not in order
 4. Add camera support for user supplied images
 5. Add temperature simulator to camera
 6. General UI Improvements
-7. Cleanup and modernization of simulator ports
-8. Add consistent settings management
+7. Cleanup and modernization of remaining simulator ports
+8. Add per-device integration and conformance coverage
 
 ## Feedback
 

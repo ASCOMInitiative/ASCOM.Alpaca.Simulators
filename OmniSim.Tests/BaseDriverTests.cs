@@ -98,6 +98,58 @@ public sealed class BaseDriverTests
     }
 
     [Fact]
+    public void Legacy_setting_alias_is_migrated_to_canonical_key()
+    {
+        var profile = new MemoryProfile();
+        profile.WriteValue("LegacyInterfaceVersion", "4");
+        var setting = new Setting<short>(
+            SimulatorSettings.InterfaceVersionKey,
+            "ASCOM interface version",
+            3).WithAlias("LegacyInterfaceVersion");
+        var registry = new SettingRegistry();
+        registry.Register(setting);
+
+        Assert.True(registry.TryLoad(profile, out var errors));
+        Assert.Empty(errors);
+        Assert.Equal((short)4, setting.Value);
+        Assert.Equal("4", profile.GetValue(SimulatorSettings.InterfaceVersionKey));
+    }
+
+    [Fact]
+    public void Invalid_profile_setting_falls_back_to_default_without_throwing()
+    {
+        var profile = new MemoryProfile();
+        profile.WriteValue("Count", "invalid");
+        var setting = new Setting<int>("Count", "Test", 10);
+        var registry = new SettingRegistry();
+        registry.Register(setting);
+
+        Assert.False(registry.TryLoad(profile, out var errors));
+        Assert.Single(errors);
+        Assert.Equal(10, setting.Value);
+    }
+
+    [Fact]
+    public void Generic_settings_controller_is_registered()
+    {
+        var controllerType = typeof(ASCOM.Alpaca.Simulators.SettingsController);
+        var route = controllerType
+            .GetCustomAttributes(typeof(Microsoft.AspNetCore.Mvc.RouteAttribute), true)
+            .Cast<Microsoft.AspNetCore.Mvc.RouteAttribute>()
+            .Single();
+
+        Assert.Equal(
+            "simulator/v1/{deviceType}/{DeviceNumber}/settings",
+            route.Template);
+
+        Assert.NotNull(controllerType.GetMethod(nameof(ASCOM.Alpaca.Simulators.SettingsController.GetAll)));
+        Assert.NotNull(controllerType.GetMethod(nameof(ASCOM.Alpaca.Simulators.SettingsController.Get)));
+        Assert.NotNull(controllerType.GetMethod(nameof(ASCOM.Alpaca.Simulators.SettingsController.Put)));
+        Assert.NotNull(controllerType.GetMethod(nameof(ASCOM.Alpaca.Simulators.SettingsController.PutBulk)));
+        Assert.NotNull(controllerType.GetMethod(nameof(ASCOM.Alpaca.Simulators.SettingsController.Reset)));
+    }
+
+    [Fact]
     public void CheckSupportedInterface_rejects_higher_interface()
     {
         var driver = new TestDriver(0, new MemoryLogger(), new MemoryProfile());

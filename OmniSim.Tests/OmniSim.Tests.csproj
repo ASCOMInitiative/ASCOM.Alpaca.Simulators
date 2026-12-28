@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\ASCOM.Alpaca.Simulators\ASCOM.Alpaca.Simulators.csproj" />
     <ProjectReference Include="..\Camera.Simulator\CameraSimulator.csproj" />
     <ProjectReference Include="..\OmniSim.COMAdapter\OmniSim.COMAdapter.csproj" />
     <ProjectReference Include="..\OmniSim.BaseDriver\OmniSim.BaseDriver.csproj" />
