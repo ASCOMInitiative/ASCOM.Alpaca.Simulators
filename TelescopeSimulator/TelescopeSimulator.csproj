@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\OmniSim.BaseDriver\OmniSim.BaseDriver.csproj" />
     <ProjectReference Include="..\OmniSim.Tools\OmniSim.Tools.csproj" />
     <ProjectReference Include="..\WindowsBase.Vector\WindowsBase.Vector\WindowsBase.Vector.csproj" />
   </ItemGroup>

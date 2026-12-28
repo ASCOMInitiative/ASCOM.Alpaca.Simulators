@@ -1,7 +1,5 @@
 ﻿//tabs=4
 // --------------------------------------------------------------------------------
-// TODO fill in this information for your driver, then remove this line!
-//
 // ASCOM Telescope driver for Telescope
 //
 // Description:	ASCOM Driver for Simulated Telescope
@@ -21,6 +19,7 @@ using ASCOM.Common;
 using ASCOM.Common.DeviceInterfaces;
 using ASCOM.Common.Interfaces;
 using ASCOM.Tools;
+using OmniSim.BaseDriver;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -28,6 +27,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Timers;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -42,16 +42,15 @@ namespace ASCOM.Simulators
     // The ClassInterface/None attribute prevents an empty interface called
     // _Telescope from being created and used as the [default] interface
     //
-    public class Telescope : ITelescopeV4, IDisposable, IAlpacaDevice, ISimulation
+    public class Telescope : OmniSim.BaseDriver.Driver, ITelescopeV4
     {
 
         private TrackingRates m_TrackingRates;
         private TrackingRatesSimple m_TrackingRatesSimple;
         private long objectId;
+        private bool connectionTarget;
 
         internal TelescopeHardware TelescopeHardware;
-
-        private bool connecting;
 
         // Local copies of the guide rates are kept here because the TelescopeHardware GuideRateRightAscension and GuideRateDeclination values
         // can have their direction signs changed during PulseGuide operations.
@@ -63,27 +62,22 @@ namespace ASCOM.Simulators
         private const string TimeUntilPointingStateCanChange = "TIMEUNTILPOINTINGSTATECANCHANGE";
         private const string AvailableTimeInThisPointingState = "AVAILABLETIMEINTHISPOINTINGSTATE";
 
-        private const string UNIQUE_ID_PROFILE_NAME = "UniqueID";
-
-        private ILogger Logger;
-
         //
         // Constructor - Must be public for COM registration!
         //
         public Telescope(int deviceNumber, ILogger logger, IProfile profile)
+            : base(deviceNumber, logger, profile)
         {
             try
             {
                 TelescopeHardware = new TelescopeHardware();
                 TelescopeHardware.TL = logger;
-                Logger = logger;
                 TelescopeHardware.s_Profile = profile;
-
-                DeviceNumber = deviceNumber;
 
                 TelescopeHardware.Init();
                 m_TrackingRates = new TrackingRates();
                 m_TrackingRatesSimple = new TrackingRatesSimple();
+                ConnectTimer.Interval = 1000;
 
                 // Initialise the guide rates from the Telescope hardware default values
                 currentGuideRateRightAscension = TelescopeHardware.GuideRateRightAscension;
@@ -92,38 +86,18 @@ namespace ASCOM.Simulators
                 // get a unique instance id
                 objectId = TelescopeHardware.GetId();
 
-                //This should be replaced by the next bit of code but is semi-unique as a default.
-                UniqueID = Name + deviceNumber.ToString();
-                //Create a Unique ID if it does not exist
-                try
-                {
-                    if (!profile.ContainsKey(UNIQUE_ID_PROFILE_NAME))
-                    {
-                        var uniqueid = Guid.NewGuid().ToString();
-                        profile.WriteValue(UNIQUE_ID_PROFILE_NAME, uniqueid);
-                    }
-                    UniqueID = profile.GetValue(UNIQUE_ID_PROFILE_NAME);
-                }
-                catch (Exception ex)
-                {
-                    logger.LogError($"Telescope {deviceNumber} - {ex.Message}");
-                }
-
-                logger.LogInformation($"Telescope {deviceNumber} - UUID of {UniqueID}");
-
                 TelescopeHardware.Start();
 
                 TelescopeHardware.LogMessage("New", "Instance ID: " + objectId + ", new: " + "Driver ID: Alpaca Simulator");
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex.Message);
+                TraceLogger?.LogError(ex.Message);
             }
         }
 
-        public string DeviceName { get => Name; }
-        public int DeviceNumber { get; private set; }
-        public string UniqueID { get; private set; }
+        public override DeviceTypes DeviceType => DeviceTypes.Telescope;
+        public override string DeviceName => Name;
 
         //
         // PUBLIC COM INTERFACE ITelescope IMPLEMENTATION
@@ -131,7 +105,7 @@ namespace ASCOM.Simulators
 
         #region ITelescopeV3 Members
 
-        public string Action(string ActionName, string ActionParameters)
+        public override string Action(string ActionName, string ActionParameters)
         {
             if (ActionName == null)
                 throw new InvalidValueException("no ActionName is provided");
@@ -169,7 +143,7 @@ namespace ASCOM.Simulators
         /// <summary>
         /// Gets the supported actions.
         /// </summary>
-        public IList<string> SupportedActions
+        public override IList<string> SupportedActions
         {
             // no supported actions, return empty array
             get
@@ -484,31 +458,32 @@ namespace ASCOM.Simulators
             }
         }
 
-        public void CommandBlind(string Command, bool Raw)
+        public override void CommandBlind(string Command, bool Raw)
         {
             // TODO Replace this with your implementation
             throw new MethodNotImplementedException("CommandBlind");
         }
 
-        public bool CommandBool(string Command, bool Raw)
+        public override bool CommandBool(string Command, bool Raw)
         {
             // TODO Replace this with your implementation
             throw new MethodNotImplementedException("CommandBool");
         }
 
-        public string CommandString(string Command, bool Raw)
+        public override string CommandString(string Command, bool Raw)
         {
             // TODO Replace this with your implementation
             throw new MethodNotImplementedException("CommandString");
         }
 
-        public bool Connected
+        public override bool Connected
         {
             get
             {
                 var connected = TelescopeHardware.Connected;
                 SharedResources.TrafficLine(SharedResources.MessageType.Other, "Connected = " + connected.ToString());
                 TelescopeHardware.TL.LogVerbose($"Connected Get {connected}");
+                IsConnected = connected;
                 return connected;
             }
             set
@@ -516,6 +491,7 @@ namespace ASCOM.Simulators
                 SharedResources.TrafficLine(SharedResources.MessageType.Other, "Set Connected to " + value.ToString());
                 TelescopeHardware.LogMessage("Connected Set", value.ToString());
                 TelescopeHardware.SetConnected(objectId, value);
+                IsConnected = value;
             }
         }
 
@@ -553,7 +529,7 @@ namespace ASCOM.Simulators
             }
         }
 
-        public string Description
+        public override string Description
         {
             get
             {
@@ -592,7 +568,7 @@ namespace ASCOM.Simulators
             }
         }
 
-        public string DriverInfo
+        public override string DriverInfo
         {
             get
             {
@@ -605,7 +581,7 @@ namespace ASCOM.Simulators
             }
         }
 
-        public string DriverVersion
+        public override string DriverVersion
         {
             get
             {
@@ -727,7 +703,7 @@ namespace ASCOM.Simulators
             }
         }
 
-        public short InterfaceVersion
+        public override short InterfaceVersion
         {
             get
             {
@@ -786,7 +762,7 @@ namespace ASCOM.Simulators
             SharedResources.TrafficEnd("(done)");
         }
 
-        public string Name
+        public override string Name
         {
             get
             {
@@ -1350,91 +1326,57 @@ namespace ASCOM.Simulators
         /// <summary>
         /// Connect to the telescope asynchronously
         /// </summary>
-        public void Connect()
+        public override void Connect()
         {
             // This method is only valid in interface V4 and later
             CheckCapability(InterfaceVersion >= 4, "Connect");
 
             TelescopeHardware.TL.LogMessage(LogLevel.Debug, "Connect Operation", $"Starting Connect()...");
+            if (Connected)
+                return;
 
-            // Set the completion variable to the "process running" state
-            Connecting = true;
-
-            // Start a task that will flag the Connect operation as complete after a set time interval
-            Task.Run(() =>
-            {
-                // Simulate a long connection phase
-                Thread.Sleep(1000);
-
-                // Set the Connected state to true
-                Connected = true;
-
-                // Set the completion variable to the "process complete" state to show that the Connect operation has completed
-                Connecting = false;
-
-                TelescopeHardware.TL.LogMessage(LogLevel.Debug, "Connect Operation", $"Completed Connect()");
-            });
-
-            // End of the Connect operation initiator
+            connectionTarget = true;
+            ProcessCommand(() => StartConnectionTimer((int)ConnectTimer.Interval),
+                DeviceType, MemberNames.Connect, "Called");
         }
 
         /// <summary>
         /// Disconnect from the telescope asynchronously
         /// </summary>
-        public void Disconnect()
+        public override void Disconnect()
         {
             // This method is only valid in interface V4 and later
             CheckCapability(InterfaceVersion >= 4, "Disconnect");
 
             TelescopeHardware.TL.LogMessage(LogLevel.Debug, "Disconnect Operation", $"Starting Disconnect...");
-
-            // Set the completion variable to the "process running" state
-            Connecting = true;
-
-            // Start a task that will flag the Disconnect operation as complete after a set time interval
-            Task.Run(() =>
+            if (!Connected)
             {
-                // Simulate a long connection phase
-                Thread.Sleep(1000);
+                StopConnectionTimer();
+                return;
+            }
 
-                // Set the Connected state to true
-                Connected = false;
-
-                // Set the completion variable to the "process complete" state to show that the Disconnect operation has completed
-                Connecting = false;
-
-                TelescopeHardware.TL.LogMessage(LogLevel.Debug, "Disconnect Operation", $"Completed Disconnect()");
-            });
-
-            // End of the Disconnect operation initiator
+            connectionTarget = false;
+            ProcessCommand(() => StartConnectionTimer((int)ConnectTimer.Interval),
+                DeviceType, MemberNames.Disconnect, "Called");
         }
 
         /// <summary>
         /// Connect / Disconnect completion variable. Returns true when an operation is underway, otherwise false
         /// </summary>
-        public bool Connecting
+        public override bool Connecting
         {
             get
             {
                 // This method is only valid in interface V4 and later
                 CheckCapability(InterfaceVersion >= 4, "Connecting", false);
-
-                return connecting;
-            }
-
-            private set
-            {
-                // This method is only valid in interface V4 and later
-                CheckCapability(InterfaceVersion >= 4, "Connecting", true);
-
-                connecting = value;
+                return IsConnecting;
             }
         }
 
         /// <summary>
         /// Return the device's operational state in one call
         /// </summary>
-        public List<StateValue> DeviceState
+        public override List<StateValue> DeviceState
         {
             get
             {
@@ -1593,25 +1535,48 @@ namespace ASCOM.Simulators
 
         #endregion private methods
 
+        protected override void OnTimedEvent(object source, ElapsedEventArgs e)
+        {
+            if (TelescopeHardware == null)
+            {
+                StopConnectionTimer();
+                return;
+            }
+
+            TelescopeHardware.SetConnected(objectId, connectionTarget);
+            IsConnected = TelescopeHardware.Connected;
+            IsConnecting = false;
+
+            if (connectionTarget)
+            {
+                TelescopeHardware.TL.LogMessage(LogLevel.Debug, "Connect Operation", "Completed Connect()");
+            }
+            else
+            {
+                TelescopeHardware.TL.LogMessage(LogLevel.Debug, "Disconnect Operation", "Completed Disconnect()");
+            }
+        }
+
         #region IDisposable Members
 
-        public void Dispose()
+        public override void Dispose()
         {
-            Connected = false;
+            if (TelescopeHardware != null)
+            {
+                TelescopeHardware.SetConnected(objectId, false);
+            }
+
+            IsConnected = false;
+            base.Dispose();
         }
 
         #endregion IDisposable Members
 
         #region Simulation Members
 
-        public void ResetSettings()
+        public override void ResetSettings()
         {
-            TelescopeHardware.ClearProfile();
-        }
-
-        public string GetXMLProfile()
-        {
-            return TelescopeHardware.s_Profile.GetProfile();
+            base.ResetSettings();
         }
 
         #endregion Simulation Members
