@@ -193,6 +193,16 @@ public sealed class BaseDriverTests
     }
 
     [Fact]
+    public void Setting_registry_supports_runtime_object_updates()
+    {
+        var setting = new Setting<bool>("Enabled", "Test", false);
+
+        Assert.True(setting.TrySet("true", out var error));
+        Assert.Null(error);
+        Assert.True(setting.Value);
+    }
+
+    [Fact]
     public void SettingsHelpers_finds_generic_setting_properties()
     {
         var properties = SettingsHelpers.GetSettingsProperties(typeof(TestDriver)).ToArray();

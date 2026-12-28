@@ -21,8 +21,18 @@ namespace OmniSim.BaseDriver
         object? ValueObject { get; }
         IReadOnlyCollection<string> Aliases { get; }
         void Reset();
+        bool TrySet(object? value, out string? error);
         bool TryLoad(IProfile profile, out string? error);
         bool TrySave(IProfile profile, out string? error);
+    }
+
+    public interface ISettingsProvider
+    {
+        IReadOnlyCollection<ISetting> SettingsMetadata { get; }
+        ISetting? FindSetting(string key);
+        bool TrySetSetting(string key, object? value, out ISetting? setting, out string? error);
+        bool SaveSettingsToProfile(out IReadOnlyCollection<string> errors);
+        void ResetSettingsToDefaults();
     }
 
     public sealed class SettingRegistry
@@ -87,6 +97,32 @@ namespace OmniSim.BaseDriver
             Reset();
             foreach (var setting in settings.Values)
                 setting.TrySave(profile, out _);
+        }
+
+        public ISetting? Find(string key)
+        {
+            return settings.Values.FirstOrDefault(setting =>
+                string.Equals(setting.Key, key, StringComparison.OrdinalIgnoreCase));
+        }
+
+        public bool TrySet(IReadOnlyDictionary<string, object?> values, out IReadOnlyCollection<string> errors)
+        {
+            var failures = new List<string>();
+            foreach (var pair in values)
+            {
+                var setting = Find(pair.Key);
+                if (setting == null)
+                {
+                    failures.Add($"Unknown setting '{pair.Key}'.");
+                    continue;
+                }
+
+                if (!setting.TrySet(pair.Value, out var error))
+                    failures.Add(error ?? $"Failed to set setting '{pair.Key}'.");
+            }
+
+            errors = failures;
+            return failures.Count == 0;
         }
     }
 
@@ -167,6 +203,52 @@ namespace OmniSim.BaseDriver
         public void Reset()
         {
             value = DefaultValue;
+        }
+
+        public bool TrySet(object? value, out string? error)
+        {
+            if (value == null)
+            {
+                error = $"Setting '{Key}' cannot be null.";
+                return false;
+            }
+
+            try
+            {
+                string serialized;
+                if (value is System.Text.Json.JsonElement element)
+                {
+                    serialized = element.ValueKind == System.Text.Json.JsonValueKind.String
+                        ? element.GetString() ?? string.Empty
+                        : element.GetRawText();
+                }
+                else
+                {
+                    serialized = Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
+                }
+
+                if (!SettingsExtensions.TryConvert(serialized, out T converted))
+                {
+                    error = $"Setting '{Key}' has invalid value '{serialized}'.";
+                    return false;
+                }
+
+                var validationError = validator?.Invoke(converted);
+                if (validationError != null)
+                {
+                    error = $"Setting '{Key}' failed validation: {validationError}";
+                    return false;
+                }
+
+                this.value = converted;
+                error = null;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = $"Failed to set setting '{Key}': {ex.Message}";
+                return false;
+            }
         }
 
         public bool TryLoad(IProfile profile, out string? error)

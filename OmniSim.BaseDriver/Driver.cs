@@ -1,4 +1,5 @@
-﻿using ASCOM;
+#nullable enable
+using ASCOM;
 using ASCOM.Common;
 using ASCOM.Common.DeviceInterfaces;
 using ASCOM.Common.Interfaces;
@@ -10,7 +11,7 @@ using System.Timers;
 
 namespace OmniSim.BaseDriver
 {
-    public abstract class Driver : ASCOM.Common.DeviceInterfaces.IAscomDevice, ASCOM.Common.DeviceInterfaces.IAscomDeviceV2, ISimulation, IAlpacaDevice
+    public abstract class Driver : ASCOM.Common.DeviceInterfaces.IAscomDevice, ASCOM.Common.DeviceInterfaces.IAscomDeviceV2, ISimulation, IAlpacaDevice, ISettingsProvider
     {
         #region Internal Values
 
@@ -95,6 +96,28 @@ namespace OmniSim.BaseDriver
         protected void RegisterSettings(object owner)
         {
             SettingsHelpers.RegisterSettings(Settings, owner);
+        }
+
+        public IReadOnlyCollection<ISetting> SettingsMetadata => Settings.Settings;
+
+        public ISetting? FindSetting(string key)
+        {
+            return Settings.Find(key);
+        }
+
+        public bool TrySetSetting(string key, object? value, out ISetting? setting, out string? error)
+        {
+            setting = Settings.Find(key);
+            if (setting == null)
+            {
+                error = $"Unknown setting '{key}'.";
+                return false;
+            }
+
+            if (!setting.TrySet(value, out error))
+                return false;
+
+            return true;
         }
 
         public bool LoadSettingsFromProfile(out IReadOnlyCollection<string> errors)

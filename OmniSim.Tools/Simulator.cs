@@ -13,6 +13,11 @@ namespace OmniSim.Tools
 
         public string UniqueID => throw new NotImplementedException();
 
+        public void LoadSettings()
+        {
+            throw new NotImplementedException();
+        }
+
         public string GetXMLProfile()
         {
             throw new NotImplementedException();

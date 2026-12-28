@@ -18,7 +18,6 @@ The repository has three distinct implementation layers:
 2. **Shared base code**
    - `OmniSim.BaseDriver` provides connection state, timer-based connection, logging, profile access, interface-version checks, command logging, and default ASCOM members.
    - `OmniSim.Tools` provides the `ISimulation` contract and Alpaca device identity contract.
-   - `OmniSim.SettingsAPIGenerator` reflects `Setting<T>` properties and generates settings controllers.
 
 3. **Host adapters**
    - Alpaca exposes device implementations through ASP.NET controllers and `DeviceManager`.
@@ -65,12 +64,10 @@ The main modernization gap is that `OmniSim.BaseDriver` is not yet the complete 
   - Switch and observing conditions reset custom profile structures.
 - `DriverManager.Reset` contains a separate reset branch for every device and has special handling for Rotator.
 
-### Settings API generation
+### Settings API
 
-- `OmniSim.SettingsAPIGenerator` generates checked-in ASP.NET controllers from reflected `Setting<T>` properties.
-- The generated output is difficult to use as a source of truth because it combines discovery, code generation, route construction, parameter types, and response types.
-- Generated controllers contain a misspelling and do not have a clear regeneration test or deterministic check.
-- The generator currently instantiates concrete driver/hardware types and only discovers settings through property type names.
+- The old generated per-setting controllers were replaced by the runtime `SettingsController`.
+- Settings are discovered from the device's shared `SettingRegistry`, avoiding generated route churn.
 
 ### Host adaptation duplication
 
@@ -126,6 +123,12 @@ Complete: a shared `netstandard2.0` `OmniSim.COMAdapter` project now owns common
 ### Stage 6 status
 
 Complete: legacy template comments and duplicate unique-ID implementations were removed from Telescope, Camera-related wrappers, Dome, Focuser, CoverCalibrator, Rotator, SafetyMonitor, Switch, and Observing Conditions. Camera no longer hides the base connection check. Dome no longer duplicates the base profile field or unique-ID key. Dome, CoverCalibrator, Switch, and Observing Conditions now override inherited base members instead of hiding them. Generated settings output now uses corrected generated-file headers.
+
+### Major settings API update
+
+The generated per-setting controllers and `OmniSim.SettingsAPIGenerator` project were removed. A generic runtime `SettingsController` now provides list, get, put, bulk-put, and reset operations under `simulator/v1/{deviceType}/{DeviceNumber}/settings`. It exposes the shared setting registry and preserves the existing profile keys through aliases.
+
+The legacy device reset routes and checked-in generated per-setting routes are removed. Swagger now exposes the generic settings routes and their JSON setting metadata/update models.
 
 ### Stage 0: Establish a baseline
 
