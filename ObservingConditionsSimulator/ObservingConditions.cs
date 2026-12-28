@@ -36,6 +36,7 @@ namespace ASCOM.Simulators
         {
             try
             {
+                RegisterSettings(this);
                 OCSimulator = new OCSimulator();
                 OCSimulator.driverProfile = profile;
                 OCSimulator.TL = logger;

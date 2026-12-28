@@ -1,5 +1,8 @@
 ﻿using ASCOM.Tools;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using ASCOM.Simulators;
 
 namespace ASCOM.Alpaca.Simulators
 {
@@ -127,123 +130,27 @@ namespace ASCOM.Alpaca.Simulators
         /// </summary>
         internal static void Reset()
         {
-            foreach (var dev in DeviceManager.Cameras.Values)
-            {
-                try
-                {
-                    (dev as ASCOM.Simulators.Camera)?.ResetSettings();
-                }
-                catch (Exception ex)
-                {
-                    Logging.LogError($"Failed to reset Camera settings with error: {ex.Message}");
-                }
-            }
+            var devices = new List<ISimulation>();
+            devices.AddRange(DeviceManager.Cameras.Values.Where(device => device is ISimulation).Cast<ISimulation>());
+            devices.AddRange(DeviceManager.CoverCalibrators.Values.Where(device => device is ISimulation).Cast<ISimulation>());
+            devices.AddRange(DeviceManager.Domes.Values.Where(device => device is ISimulation).Cast<ISimulation>());
+            devices.AddRange(DeviceManager.FilterWheels.Values.Where(device => device is ISimulation).Cast<ISimulation>());
+            devices.AddRange(DeviceManager.Focusers.Values.Where(device => device is ISimulation).Cast<ISimulation>());
+            devices.AddRange(DeviceManager.ObservingConditions.Values.Where(device => device is ISimulation).Cast<ISimulation>());
+            devices.AddRange(DeviceManager.Rotators.Values.Where(device => device is ISimulation).Cast<ISimulation>());
+            devices.AddRange(DeviceManager.SafetyMonitors.Values.Where(device => device is ISimulation).Cast<ISimulation>());
+            devices.AddRange(DeviceManager.Switches.Values.Where(device => device is ISimulation).Cast<ISimulation>());
+            devices.AddRange(DeviceManager.Telescopes.Values.Where(device => device is ISimulation).Cast<ISimulation>());
 
-            foreach (var dev in DeviceManager.CoverCalibrators.Values)
+            foreach (var device in devices)
             {
                 try
                 {
-                    (dev as ASCOM.Simulators.CoverCalibratorSimulator)?.ResetSettings();
+                    device.ResetSettings();
                 }
                 catch (Exception ex)
                 {
-                    Logging.LogError($"Failed to reset CoverCalibrator settings with error: {ex.Message}");
-                }
-            }
-
-            foreach (var dev in DeviceManager.Domes.Values)
-            {
-                try
-                {
-                    (dev as ASCOM.Simulators.Dome)?.ResetSettings();
-                }
-                catch (Exception ex)
-                {
-                    Logging.LogError($"Failed to reset Dome settings with error: {ex.Message}");
-                }
-            }
-
-            foreach (var dev in DeviceManager.FilterWheels.Values)
-            {
-                try
-                {
-                    (dev as ASCOM.Simulators.FilterWheel)?.ResetSettings();
-                }
-                catch (Exception ex)
-                {
-                    Logging.LogError($"Failed to reset Filter Wheel settings with error: {ex.Message}");
-                }
-            }
-
-            foreach (var dev in DeviceManager.Focusers.Values)
-            {
-                try
-                {
-                    (dev as ASCOM.Simulators.Focuser)?.ResetSettings();
-                }
-                catch (Exception ex)
-                {
-                    Logging.LogError($"Failed to reset Focuser settings with error: {ex.Message}");
-                }
-            }
-
-            foreach (var dev in DeviceManager.ObservingConditions.Values)
-            {
-                try
-                {
-                    (dev as ASCOM.Simulators.ObservingConditions)?.ResetSettings();
-                }
-                catch (Exception ex)
-                {
-                    Logging.LogError($"Failed to reset Observing Conditions settings with error: {ex.Message}");
-                }
-            }
-
-            foreach (var dev in DeviceManager.Rotators.Values)
-            {
-                try
-                {
-                    (dev as ASCOM.Simulators.Rotator).RotatorHardware.ResetProfile();
-                }
-                catch (Exception ex)
-                {
-                    Logging.LogError($"Failed to reset Rotator settings with error: {ex.Message}");
-                }
-            }
-
-            foreach (var dev in DeviceManager.SafetyMonitors.Values)
-            {
-                try
-                {
-                    (dev as ASCOM.Simulators.SafetyMonitor)?.ResetSettings();
-                }
-                catch (Exception ex)
-                {
-                    Logging.LogError($"Failed to reset SafetyMonitor settings with error: {ex.Message}");
-                }
-            }
-
-            foreach (var dev in DeviceManager.Switches.Values)
-            {
-                try
-                {
-                    (dev as ASCOM.Simulators.Switch)?.ResetSettings();
-                }
-                catch (Exception ex)
-                {
-                    Logging.LogError($"Failed to reset Switch settings with error: {ex.Message}");
-                }
-            }
-
-            foreach (var dev in DeviceManager.Telescopes.Values)
-            {
-                try
-                {
-                    (dev as ASCOM.Simulators.Telescope)?.ResetSettings();
-                }
-                catch (Exception ex)
-                {
-                    Logging.LogError($"Failed to reset Telescope settings with error: {ex.Message}");
+                    Logging.LogError($"Failed to reset {device.GetType().Name} settings with error: {ex.Message}");
                 }
             }
         }

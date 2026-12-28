@@ -28,30 +28,9 @@ namespace ASCOM.Simulators
             Profile = profile;
 
             DomeHardware = new DomeHardware(Profile);
+            RegisterSettings(DomeHardware);
 
             LoadConfig();
-
-            DeviceNumber = deviceNumber;
-
-            //This should be replaced by the next bit of code but is semi-unique as a default.
-            UniqueID = Name + deviceNumber.ToString();
-            //Create a Unique ID if it does not exist
-            try
-            {
-                if (!profile.ContainsKey(UNIQUE_ID_PROFILE_NAME))
-                {
-                    var uniqueid = Guid.NewGuid().ToString();
-                    profile.WriteValue(UNIQUE_ID_PROFILE_NAME, uniqueid);
-                }
-
-                UniqueID = profile.GetValue(UNIQUE_ID_PROFILE_NAME);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError($"Dome {deviceNumber} - {ex.Message}");
-            }
-
-            logger.LogInformation($"Dome {deviceNumber} - UUID of {UniqueID}");
         }
 
         /// <summary>
@@ -77,21 +56,9 @@ namespace ASCOM.Simulators
             DomeHardware.SaveConfig();
         }
 
-        /// <summary>
-        /// Reset settings to default.
-        /// </summary>
-        public new void ResetSettings()
+        public override void LoadSettings()
         {
-            Profile.Clear();
-        }
-
-        /// <summary>
-        /// Gets the current profile in XML format. This is not guaranteed to be compatible across versions.
-        /// </summary>
-        /// <returns>An XML encoded copy of the profile.</returns>
-        public new string GetXMLProfile()
-        {
-            return Profile.GetProfile();
+            LoadConfig();
         }
 
         private void check_Az(double Az)

@@ -59,29 +59,11 @@ namespace ASCOM.Simulators
                 // Initialise the driver trace logger
                 traceLogger = logger;
                 this.profile = profile;
+                RegisterSettings(this);
 
                 // Read device configuration from the ASCOM Profile store, this also sets the trace logger enabled state
                 ReadProfile();
                 traceLogger.LogInformation($"CoverCalibrator {deviceNumber} - Starting initialisation");
-
-                //This should be replaced by the next bit of code but is semi-unique as a default.
-                UniqueID = SafeName + deviceNumber.ToString();
-                //Create a Unique ID if it does not exist
-                try
-                {
-                    if (!profile.ContainsKey(UniqueIDProfileName))
-                    {
-                        var uniqueid = Guid.NewGuid().ToString();
-                        profile.WriteValue(UniqueIDProfileName, uniqueid);
-                    }
-                    UniqueID = profile.GetValue(UniqueIDProfileName);
-                }
-                catch (Exception ex)
-                {
-                    traceLogger.LogError($"CoverCalibrator {deviceNumber} - {ex.Message}");
-                }
-
-                traceLogger.LogInformation($"CoverCalibrator {deviceNumber} - UUID of {UniqueID}");
 
                 // Initialise remaining components
                 calibratorTimer = new System.Timers.Timer();

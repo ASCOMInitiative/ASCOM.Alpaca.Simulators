@@ -85,6 +85,7 @@ namespace ASCOM.Simulators
             {
                 this.traceLogger = logger;
                 this.Profile = profile;
+                RegisterSettings(this);
                 this.DeviceNumber = deviceNumber;
                 this.traceLogger.LogInformation($"New Focuser {deviceNumber} Started");
 

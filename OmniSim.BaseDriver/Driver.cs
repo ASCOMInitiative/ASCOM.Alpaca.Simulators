@@ -84,6 +84,51 @@ namespace OmniSim.BaseDriver
             ConnectTimer.Start();
         }
 
+        protected SettingRegistry Settings { get; } = new();
+
+        protected void RegisterSettings(params ISetting[] settings)
+        {
+            Settings.Register(settings);
+        }
+
+        protected void RegisterSettings(object owner)
+        {
+            SettingsHelpers.RegisterSettings(Settings, owner);
+        }
+
+        public bool LoadSettingsFromProfile(out IReadOnlyCollection<string> errors)
+        {
+            if (Profile == null)
+            {
+                errors = [];
+                return true;
+            }
+
+            return Settings.TryLoad(Profile, out errors);
+        }
+
+        public bool SaveSettingsToProfile(out IReadOnlyCollection<string> errors)
+        {
+            if (Profile == null)
+            {
+                errors = [];
+                return true;
+            }
+
+            return Settings.TrySave(Profile, out errors);
+        }
+
+        public void ResetSettingsToDefaults()
+        {
+            if (Profile == null)
+            {
+                Settings.Reset();
+                return;
+            }
+
+            Settings.Reset(Profile);
+        }
+
         #endregion Internal Values
 
         #region ISimulation
@@ -104,6 +149,7 @@ namespace OmniSim.BaseDriver
             }
 
             EnsureUniqueId();
+            ResetSettingsToDefaults();
             LoadSettings();
         }
 

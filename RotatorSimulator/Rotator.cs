@@ -29,30 +29,8 @@
             try
             {
                 this.RotatorHardware = new RotatorHardware();
-
                 this.RotatorHardware.Initialize(profile);
-
-                this.DeviceNumber = deviceNumber;
-
-                // This should be replaced by the next bit of code but is semi-unique as a default.
-                this.UniqueID = RotatorName + deviceNumber.ToString();
-                // Create a Unique ID if it does not exist
-                try
-                {
-                    if (!profile.ContainsKey(UniqueIDProfileKey))
-                    {
-                        var uniqueid = Guid.NewGuid().ToString();
-                        profile.WriteValue(UniqueIDProfileKey, uniqueid);
-                    }
-
-                    this.UniqueID = profile.GetValue(UniqueIDProfileKey);
-                }
-                catch (Exception ex)
-                {
-                    logger.LogError($"Rotator {deviceNumber} - {ex.Message}");
-                }
-
-                logger.LogInformation($"Rotator {deviceNumber} - UUID of {this.UniqueID}");
+                RegisterSettings(this.RotatorHardware);
             }
             catch (Exception ex)
             {
@@ -417,6 +395,11 @@
         {
             this.RotatorHardware.Connected = false;
             base.Disconnect();
+        }
+
+        public override void LoadSettings()
+        {
+            this.RotatorHardware.LoadProfile();
         }
     }
 }

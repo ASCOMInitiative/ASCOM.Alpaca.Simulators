@@ -63,6 +63,7 @@ namespace ASCOM.Simulators
             : base(deviceNumber, logger, profile)
         {
             Profile = profile;
+            RegisterSettings(this);
 
             DeviceNumber = deviceNumber;
 

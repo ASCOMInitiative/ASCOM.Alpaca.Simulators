@@ -10,47 +10,69 @@ namespace OmniSim.SettingsAPIGenerator
     {
         private static void Main(string[] args)
         {
+            var checkOnly = args.Any(arg => string.Equals(arg, "--check", StringComparison.OrdinalIgnoreCase));
+
             var filterwheelAPI = BuildSettingsAPI(typeof(ASCOM.Simulators.FilterWheelHardware), "FilterWheel", "(DeviceManager.GetFilterWheel(DeviceNumber) as ASCOM.Simulators.FilterWheel).FilterWheelHardware");
-
-            using (StreamWriter writetext = File.CreateText("../../../../ASCOM.Alpaca.Simulators/Controllers/FilterWheelSettingsController.cs"))
-            {
-                writetext.Write(filterwheelAPI);
-            }
-
             var focuserAPI = BuildSettingsAPI(typeof(ASCOM.Simulators.Focuser), "Focuser", "(DeviceManager.GetFocuser(DeviceNumber) as ASCOM.Simulators.Focuser)");
-
-            using (StreamWriter writetext = File.CreateText("../../../../ASCOM.Alpaca.Simulators/Controllers/FocuserSettingsController.cs"))
-            {
-                writetext.Write(focuserAPI);
-            }
-
             var rotatorAPI = BuildSettingsAPI(typeof(ASCOM.Simulators.RotatorHardware), "Rotator", "((DeviceManager.GetRotator(DeviceNumber) as ASCOM.Simulators.Rotator)).RotatorHardware");
-
-            using (StreamWriter writetext = File.CreateText("../../../../ASCOM.Alpaca.Simulators/Controllers/RotatorSettingsController.cs"))
-            {
-                writetext.Write(rotatorAPI);
-            }
-
             var domeAPI = BuildSettingsAPI(typeof(ASCOM.Simulators.DomeHardware), "Dome", "((DeviceManager.GetDome(DeviceNumber) as ASCOM.Simulators.Dome)).DomeHardware");
-
-            using (StreamWriter writetext = File.CreateText("../../../../ASCOM.Alpaca.Simulators/Controllers/DomeSettingsController.cs"))
-            {
-                writetext.Write(domeAPI);
-            }
-
             var smAPI = BuildSettingsAPI(typeof(ASCOM.Simulators.SafetyMonitor), "SafetyMonitor", "((DeviceManager.GetSafetyMonitor(DeviceNumber) as ASCOM.Simulators.SafetyMonitor))");
-
-            using (StreamWriter writetext = File.CreateText("../../../../ASCOM.Alpaca.Simulators/Controllers/SafetyMonitorSettingsController.cs"))
-            {
-                writetext.Write(smAPI);
-            }
-
             var ccAPI = BuildSettingsAPI(typeof(ASCOM.Simulators.CoverCalibratorSimulator), "CoverCalibratorSimulator", "((DeviceManager.GetCoverCalibrator(DeviceNumber) as ASCOM.Simulators.CoverCalibratorSimulator))");
 
-            using (StreamWriter writetext = File.CreateText("../../../../ASCOM.Alpaca.Simulators/Controllers/CoverCalibratorSettingsController.cs"))
+            var generated = new Dictionary<string, string>
             {
-                writetext.Write(ccAPI);
+                ["FilterWheelSettingsController.cs"] = filterwheelAPI,
+                ["FocuserSettingsController.cs"] = focuserAPI,
+                ["RotatorSettingsController.cs"] = rotatorAPI,
+                ["DomeSettingsController.cs"] = domeAPI,
+                ["SafetyMonitorSettingsController.cs"] = smAPI,
+                ["CoverCalibratorSettingsController.cs"] = ccAPI
+            };
+
+            foreach (var (fileName, content) in generated)
+            {
+                var repositoryRoot = FindRepositoryRoot();
+                var path = Path.Combine(repositoryRoot, "ASCOM.Alpaca.Simulators", "Controllers", fileName);
+                if (checkOnly)
+                {
+                    if (!File.Exists(path) || !string.Equals(File.ReadAllText(path), content, StringComparison.Ordinal))
+                        throw new InvalidOperationException($"Generated settings controller is stale: {fileName}");
+                }
+                else
+                {
+                    File.WriteAllText(path, content);
+                }
             }
+        }
+
+        private static string FindRepositoryRoot()
+        {
+            var directory = new DirectoryInfo(Directory.GetCurrentDirectory());
+            while (directory != null)
+            {
+                if (File.Exists(Path.Combine(directory.FullName, "ASCOM.Alpaca.Simulators.sln")))
+                    return directory.FullName;
+                directory = directory.Parent;
+            }
+
+            throw new DirectoryNotFoundException("Could not locate the repository root.");
+        }
+
+        private static string SanitiseSettingKey(string key)
+        {
+            var builder = new StringBuilder();
+            foreach (var character in key)
+            {
+                if (char.IsLetterOrDigit(character) || character == '_')
+                    builder.Append(character);
+            }
+
+            var result = builder.ToString();
+            if (result.Length == 0)
+                result = "Setting";
+            if (char.IsDigit(result[0]))
+                result = "_" + result;
+            return result;
         }
 
         private static string BuildSettingsAPI(Type DriverType, string DeviceType, string AccessString)
@@ -72,8 +94,9 @@ namespace OmniSim.SettingsAPIGenerator
                 dynamic? setting = prop.GetValue(Activator.CreateInstance(DriverType));
                 if (setting != null)
                 {
-                    builder.AppendLine(GetSettingRaw(DeviceType, setting.Key.Replace(" ", string.Empty), setting.Description, setting.Value.GetType().ToString(), GetResponseType(setting.Value.GetType()), $"{AccessString}.{prop.Name}.Value"));
-                    builder.AppendLine(PutSettingRaw(DeviceType, setting.Key.Replace(" ", string.Empty), setting.Description, setting.Value.GetType().ToString(), $"{AccessString}.{prop.Name}.Value = {setting.Key.Replace(" ", string.Empty)};"));
+                    var key = SanitiseSettingKey(setting.Key);
+                    builder.AppendLine(GetSettingRaw(DeviceType, key, setting.Description, setting.Value.GetType().ToString(), GetResponseType(setting.Value.GetType()), $"{AccessString}.{prop.Name}.Value"));
+                    builder.AppendLine(PutSettingRaw(DeviceType, key, setting.Description, setting.Value.GetType().ToString(), $"{AccessString}.{prop.Name}.Value = {key};"));
                 }
             }
 
@@ -81,7 +104,10 @@ namespace OmniSim.SettingsAPIGenerator
 
             builder.AppendLine("}");
 
-            var res = builder.ToString();
+            var res = builder.ToString()
+                .Replace("\r\n", "\n")
+                .Replace("\r", "\n")
+                .Replace("\n", "\r\n");
 
             return res;
         }

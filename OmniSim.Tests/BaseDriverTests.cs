@@ -46,7 +46,7 @@ public sealed class BaseDriverTests
         driver.ResetSettings();
 
         Assert.Equal(10, driver.TestSetting.Value);
-        Assert.Equal(string.Empty, profile.GetValue("TestSetting", string.Empty));
+        Assert.Equal("10", profile.GetValue("TestSetting"));
         Assert.Equal(uniqueId, driver.UniqueID);
         Assert.Equal(uniqueId, profile.GetValue("UniqueID"));
         Assert.False(string.IsNullOrWhiteSpace(driver.GetXMLProfile()));
@@ -115,6 +115,62 @@ public sealed class BaseDriverTests
         var setting = new Setting<double>("DoubleSetting", "Test", 1.0);
 
         Assert.Equal(12.345d, profile.GetSettingReturningDefault(setting));
+    }
+
+    [Fact]
+    public void Setting_registry_loads_saves_resets_and_supports_aliases()
+    {
+        var profile = new MemoryProfile();
+        var setting = new Setting<int>("CanonicalValue", "Test", 10)
+            .WithAlias("LegacyValue")
+            .WithRange(1, 100);
+        var registry = new SettingRegistry();
+        registry.Register(setting);
+        profile.WriteValue("LegacyValue", "42");
+
+        Assert.True(registry.TryLoad(profile, out var errors));
+        Assert.Empty(errors);
+        Assert.Equal(42, setting.Value);
+        Assert.Equal("42", profile.GetValue("CanonicalValue"));
+
+        setting.Value = 75;
+        Assert.True(registry.TrySave(profile, out errors));
+        Assert.Empty(errors);
+        Assert.Equal("75", profile.GetValue("CanonicalValue"));
+
+        registry.Reset(profile);
+        Assert.Equal(10, setting.Value);
+        Assert.Equal("10", profile.GetValue("CanonicalValue"));
+    }
+
+    [Fact]
+    public void Setting_registry_rejects_invalid_persisted_values()
+    {
+        var profile = new MemoryProfile();
+        profile.WriteValue("Count", "not-an-int");
+        var setting = new Setting<int>("Count", "Test", 10);
+        var registry = new SettingRegistry();
+        registry.Register(setting);
+
+        Assert.False(registry.TryLoad(profile, out var errors));
+        Assert.Single(errors);
+        Assert.Equal(10, setting.Value);
+    }
+
+    [Fact]
+    public void Setting_validation_rejects_out_of_range_values()
+    {
+        var setting = new Setting<int>("Count", "Test", 10).WithRange(1, 20);
+
+        Assert.Throws<ArgumentException>(() => setting.Value = 21);
+    }
+
+    [Fact]
+    public void SettingsHelpers_finds_generic_setting_properties()
+    {
+        var properties = SettingsHelpers.GetSettingsProperties(typeof(TestDriver)).ToArray();
+
+        Assert.Contains(properties, property => property.Name == nameof(TestDriver.TestSetting));
     }
 
     [Fact]
@@ -254,6 +310,7 @@ public sealed class BaseDriverTests
         public TestDriver(int deviceNumber, ILogger logger, IProfile profile)
             : base(deviceNumber, logger, profile)
         {
+            RegisterSettings(TestSetting);
         }
 
         public Setting<int> TestSetting { get; } = new("TestSetting", "Test setting", 10);

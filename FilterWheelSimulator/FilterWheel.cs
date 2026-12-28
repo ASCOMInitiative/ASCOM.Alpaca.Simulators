@@ -30,6 +30,7 @@ namespace ASCOM.Simulators
             logger.LogInformation($"FilterWheel {deviceNumber} - Starting initialization");
 
             this.FilterWheelHardware = new FilterWheelHardware(logger, profile);
+            RegisterSettings(this.FilterWheelHardware);
         }
 
         /// <summary>

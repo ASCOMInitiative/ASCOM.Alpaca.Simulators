@@ -86,6 +86,7 @@ namespace ASCOM.Simulators
         {
             traceLogger = logger;
             this.profile = profile;
+            RegisterSettings(this);
 
             ReadProfile(); // Read device configuration from the ASCOM Profile store
 

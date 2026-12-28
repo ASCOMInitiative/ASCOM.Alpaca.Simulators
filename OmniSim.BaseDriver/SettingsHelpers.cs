@@ -12,8 +12,22 @@ namespace OmniSim.BaseDriver
         public static System.Collections.Generic.IEnumerable<PropertyInfo> GetSettingsProperties(Type DriverType)
         {
             var types = DriverType.GetProperties();
-            var props = types.Where(p => p.PropertyType.ToString().Contains(typeof(OmniSim.BaseDriver.Setting<>).FullName.ToString()));
+            var props = types.Where(p =>
+                p.PropertyType.IsGenericType &&
+                p.PropertyType.GetGenericTypeDefinition() == typeof(Setting<>));
             return props;
+        }
+
+        public static void RegisterSettings(SettingRegistry registry, object owner)
+        {
+            ArgumentNullException.ThrowIfNull(registry);
+            ArgumentNullException.ThrowIfNull(owner);
+
+            foreach (var property in GetSettingsProperties(owner.GetType()))
+            {
+                if (property.GetValue(owner) is ISetting setting)
+                    registry.Register(setting);
+            }
         }
     }
 }
