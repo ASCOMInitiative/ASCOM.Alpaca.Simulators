@@ -123,6 +123,10 @@ Camera now registers typed settings for interface/camera dimensions, sensor and 
 
 Complete: a shared `netstandard2.0` `OmniSim.COMAdapter` project now owns common COM forwarding and COM `StateValue` conversion. Both proxy and local-server base drivers delegate forwarding and state conversion to this adapter, leaving setup dialog behavior host-specific. The adapter project is included in the solution and has focused forwarding tests.
 
+### Stage 6 status
+
+Complete: legacy template comments and duplicate unique-ID implementations were removed from Telescope, Camera-related wrappers, Dome, Focuser, CoverCalibrator, Rotator, SafetyMonitor, Switch, and Observing Conditions. Camera no longer hides the base connection check. Dome no longer duplicates the base profile field or unique-ID key. Dome, CoverCalibrator, Switch, and Observing Conditions now override inherited base members instead of hiding them. Generated settings output now uses corrected generated-file headers.
+
 ### Stage 0: Establish a baseline
 
 Create a minimal testable baseline before moving code:

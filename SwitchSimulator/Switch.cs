@@ -74,7 +74,6 @@ namespace ASCOM.Simulators
         /// </summary>
         private readonly IProfile profile;
 
-        private const string UNIQUE_ID_PROFILE_NAME = "UniqueID";
 
         private readonly object loggerLockObject = new object();
 
@@ -93,25 +92,6 @@ namespace ASCOM.Simulators
             LogMessage($"New Switch {deviceNumber}", "Starting initialisation");
 
             DeviceNumber = deviceNumber;
-
-            //This should be replaced by the next bit of code but is semi-unique as a default.
-            UniqueID = Name + deviceNumber.ToString();
-            //Create a Unique ID if it does not exist
-            try
-            {
-                if (!profile.ContainsKey(UNIQUE_ID_PROFILE_NAME))
-                {
-                    var uniqueid = Guid.NewGuid().ToString();
-                    profile.WriteValue(UNIQUE_ID_PROFILE_NAME, uniqueid);
-                }
-                UniqueID = profile.GetValue(UNIQUE_ID_PROFILE_NAME);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError($"Switch {deviceNumber} - {ex.Message}");
-            }
-
-            logger.LogInformation($"Switch {deviceNumber} - UUID of {UniqueID}");
 
             LogMessage("Switch", "Completed initialisation");
         }
@@ -154,7 +134,7 @@ namespace ASCOM.Simulators
 
         #region Common properties and methods.
 
-        public IList<string> SupportedActions
+        public override IList<string> SupportedActions
         {
             get
             {
@@ -171,7 +151,7 @@ namespace ASCOM.Simulators
             }
         }
 
-        public string Action(string actionName, string actionParameters)
+        public override string Action(string actionName, string actionParameters)
         {
             switch (actionName.ToUpperInvariant())
             {
@@ -521,7 +501,7 @@ namespace ASCOM.Simulators
 
         #region ISwitchV3 implementation
 
-        public List<StateValue> DeviceState
+        public override List<StateValue> DeviceState
         {
             get
             {

@@ -12,12 +12,9 @@ namespace ASCOM.Simulators
 {
     public class Dome : OmniSim.BaseDriver.Driver, IDomeV3, IAlpacaDevice, ISimulation
     {
-        private const string UNIQUE_ID_PROFILE_NAME = "UniqueID";
-
         private const string CheckConnectedFailureError = "Dome simulator is not connected";
 
         private ILogger Logger;
-        private IProfile Profile;
         internal DomeHardware DomeHardware;
 
         public override string DeviceName { get => Name; }
@@ -25,9 +22,7 @@ namespace ASCOM.Simulators
         public Dome(int deviceNumber, ILogger logger, IProfile profile) : base(deviceNumber, logger, profile)
         {
             Logger = logger;
-            Profile = profile;
-
-            DomeHardware = new DomeHardware(Profile);
+            DomeHardware = new DomeHardware(profile);
             RegisterSettings(DomeHardware);
 
             LoadConfig();
@@ -344,7 +339,7 @@ namespace ASCOM.Simulators
                 }, DeviceType, MemberNames.FindHome, "Command");
         }
 
-        public string Name
+        public override string Name
         {
             get
             {
@@ -541,7 +536,7 @@ namespace ASCOM.Simulators
         /// <summary>
         /// Return the device's operational state in one call
         /// </summary>
-        public List<StateValue> DeviceState
+        public override List<StateValue> DeviceState
         {
             get
             {

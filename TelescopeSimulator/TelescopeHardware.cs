@@ -643,7 +643,6 @@ namespace ASCOM.Simulators
                         break;
                 }
 
-                //TODO allow for version 1, 2 or 3
                 versionOne = bool.Parse(s_Profile.GetValue("V1"));
                 canFindHome = bool.Parse(s_Profile.GetValue("CanFindHome"));
                 canPark = bool.Parse(s_Profile.GetValue("CanPark"));

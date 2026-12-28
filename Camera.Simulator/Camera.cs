@@ -3505,15 +3505,6 @@ namespace ASCOM.Simulators
 
         #region Checks
 
-        private new void CheckConnected(string message)
-        {
-            if (!connected)
-            {
-                Log.LogMessage("NotConnected", message);
-                throw new NotConnectedException(message);
-            }
-        }
-
         private void CheckRange(string identifier, double min, double value, double max)
         {
             if (value > max || value < min)

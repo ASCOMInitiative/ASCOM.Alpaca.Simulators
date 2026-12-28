@@ -1,4 +1,4 @@
-//DO NOT EDIT, AUTO-GENORATED
+// DO NOT EDIT - AUTO-GENERATED
 using ASCOM.Common.Alpaca;
 using ASCOM.Simulators;
 using Microsoft.AspNetCore.Mvc;

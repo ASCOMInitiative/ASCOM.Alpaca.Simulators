@@ -465,19 +465,16 @@ namespace ASCOM.Simulators
 
         public override void CommandBlind(string Command, bool Raw)
         {
-            // TODO Replace this with your implementation
             throw new MethodNotImplementedException("CommandBlind");
         }
 
         public override bool CommandBool(string Command, bool Raw)
         {
-            // TODO Replace this with your implementation
             throw new MethodNotImplementedException("CommandBool");
         }
 
         public override string CommandString(string Command, bool Raw)
         {
-            // TODO Replace this with your implementation
             throw new MethodNotImplementedException("CommandString");
         }
 
@@ -730,7 +727,6 @@ namespace ASCOM.Simulators
             get
             {
                 SharedResources.TrafficStart(SharedResources.MessageType.Polls, "IsPulseGuiding: ");
-                // TODO Is this correct, should it just return false?
                 CheckCapability(TelescopeHardware.CanPulseGuide, "IsPulseGuiding", false);
                 SharedResources.TrafficEnd(TelescopeHardware.IsPulseGuiding.ToString());
 
@@ -925,7 +921,6 @@ namespace ASCOM.Simulators
                     SharedResources.TrafficEnd("(no change needed)");
                     return;
                 }
-                // TODO implement this correctly, it needs an overlap which can be reached on either side
                 TelescopeHardware.SideOfPier = value;
                 // slew to the same position, changing the side of pier appropriately if possible
                 TelescopeHardware.StartSlewRaDec(TelescopeHardware.RightAscension, TelescopeHardware.Declination, true);
@@ -1701,18 +1696,15 @@ namespace ASCOM.Simulators
             switch (m_axis)
             {
                 case TelescopeAxis.Primary:
-                    // TODO Initialize this array with any Primary axis rates that your driver may provide
                     // Example: m_Rates = new Rate[] { new Rate(10.5, 30.2), new Rate(54.0, 43.6) }
                     m_Rates = new Rate[] { new Rate(0.0, maxRate / 3), new Rate(maxRate / 2, maxRate) };
                     break;
 
                 case TelescopeAxis.Secondary:
-                    // TODO Initialize this array with any Secondary axis rates that your driver may provide
                     m_Rates = new Rate[] { new Rate(0.0, maxRate / 3), new Rate(maxRate / 2, maxRate) };
                     break;
 
                 case TelescopeAxis.Tertiary:
-                    // TODO Initialize this array with any Tertiary axis rates that your driver may provide
                     m_Rates = new Rate[] { new Rate(0.0, maxRate / 3), new Rate(maxRate / 2, maxRate) };
                     break;
             }

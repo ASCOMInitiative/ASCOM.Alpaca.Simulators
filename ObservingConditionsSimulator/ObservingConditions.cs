@@ -20,7 +20,6 @@ namespace ASCOM.Simulators
 
         internal static ILogger TL; // Private variable to hold the trace logger object (creates a diagnostic log file with information that you specify)
 
-        private const string UNIQUE_ID_PROFILE_NAME = "UniqueID";
 
         internal OCSimulator OCSimulator;
 
@@ -47,24 +46,6 @@ namespace ASCOM.Simulators
 
                 OCSimulator.LogMessage($"New ObservingConditions {deviceNumber}", "Starting initialisation");
 
-                // This should be replaced by the next bit of code but is semi - unique as a default.
-                UniqueID = Name + deviceNumber.ToString();
-                //Create a Unique ID if it does not exist
-                try
-                {
-                    if (!profile.ContainsKey(UNIQUE_ID_PROFILE_NAME))
-                    {
-                        var uniqueid = Guid.NewGuid().ToString();
-                        profile.WriteValue(UNIQUE_ID_PROFILE_NAME, uniqueid);
-                    }
-                    UniqueID = profile.GetValue(UNIQUE_ID_PROFILE_NAME);
-                }
-                catch (Exception ex)
-                {
-                    logger.LogError($"ObservingConditions {deviceNumber} - {ex.Message}");
-                }
-
-                logger.LogInformation($"ObservingConditions {deviceNumber} - UUID of {UniqueID}");
 
                 if (DeviceCapabilities.LatestInterface[DeviceType] < InterfaceVersionSetting.Value)
                 {
@@ -429,7 +410,7 @@ namespace ASCOM.Simulators
         /// <summary>
         /// Return the device's operational state in one call
         /// </summary>
-        public List<StateValue> DeviceState
+        public override List<StateValue> DeviceState
         {
             get
             {

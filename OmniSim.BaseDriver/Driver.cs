@@ -61,6 +61,7 @@ namespace OmniSim.BaseDriver
             }
         }
 
+
         protected void StopConnectionTimer()
         {
             if (!disposed)

@@ -16,7 +16,6 @@ namespace ASCOM.Simulators
         // Private simulator constants
         private const string SafeName = "Alpaca CoverCalibrator Simulator"; // Driver description that displays in the ASCOM Chooser.
 
-        private const string UniqueIDProfileName = "UniqueID";
 
         private const double SynchronousBehaviorLimit = 0.5; // Threshold (seconds) above which state changes will be handled asynchronously
 
@@ -471,7 +470,7 @@ namespace ASCOM.Simulators
         /// <summary>
         /// Return the device's operational state in one call
         /// </summary>
-        public List<StateValue> DeviceState
+        public override List<StateValue> DeviceState
         {
             get
             {

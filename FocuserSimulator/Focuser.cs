@@ -39,8 +39,6 @@ namespace ASCOM.Simulators
     /// </summary>
     public class Focuser : OmniSim.BaseDriver.Driver, IFocuserV4, IAlpacaDevice, ISimulation
     {
-        private const string UniqueIDProfileName = "UniqueID";
-
         /// <summary>
         /// Name of the Driver.
         /// </summary>
@@ -103,25 +101,6 @@ namespace ASCOM.Simulators
                 this.moveTimer.Interval = 100;
                 this.moveTimer.Enabled = true;
 
-                this.UniqueID = DeviceName + deviceNumber.ToString();
-
-                // Create a Unique ID if it does not exist
-                try
-                {
-                    if (!profile.ContainsKey(UniqueIDProfileName))
-                    {
-                        var uniqueid = Guid.NewGuid().ToString();
-                        profile.WriteValue(UniqueIDProfileName, uniqueid);
-                    }
-
-                    this.UniqueID = profile.GetValue(UniqueIDProfileName);
-                }
-                catch (Exception ex)
-                {
-                    logger.LogError($"Focuser {deviceNumber} - {ex.Message}");
-                }
-
-                logger.LogInformation($"Focuser {deviceNumber} - UUID of {this.UniqueID}");
             }
             catch (Exception ex)
             {

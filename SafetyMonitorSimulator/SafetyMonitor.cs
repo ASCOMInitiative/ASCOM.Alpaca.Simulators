@@ -26,7 +26,6 @@ namespace ASCOM.Simulators
     {
         #region Constants
 
-        private const string UNIQUE_ID_PROFILE_NAME = "UniqueID";
 
         /// <summary>
         /// Name of the Driver
@@ -68,25 +67,6 @@ namespace ASCOM.Simulators
             DeviceNumber = deviceNumber;
 
             LoadSettings();
-
-            //This should be replaced by the next bit of code but is semi-unique as a default.
-            UniqueID = Name + deviceNumber.ToString();
-            //Create a Unique ID if it does not exist
-            try
-            {
-                if (!profile.ContainsKey(UNIQUE_ID_PROFILE_NAME))
-                {
-                    var uniqueid = Guid.NewGuid().ToString();
-                    profile.WriteValue(UNIQUE_ID_PROFILE_NAME, uniqueid);
-                }
-                UniqueID = profile.GetValue(UNIQUE_ID_PROFILE_NAME);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError($"SafetyMonitor {deviceNumber} - {ex.Message}");
-            }
-
-            logger.LogInformation($"SafetyMonitor {deviceNumber} - UUID of {UniqueID}");
         }
 
         public override string DeviceName { get => Name; }
